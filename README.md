@@ -4,7 +4,7 @@
 SUP'COM · INDP2 F · Encadrement : Dr. Maroua Nouioua
 Réalisé par **Hela Segni** et **Salem Jabnoun**
 
-Gymora est la plateforme web d'une salle de sport. L'adhérent suit ses mesures, réserve ses séances (CrossFit, Abs, coach privé), choisit son coach, consulte une bibliothèque d'exercices, commande des compléments à retirer à la salle et gère son abonnement.
+Gymora est la plateforme web d'une salle de sport. L'adhérent suit ses mesures, réserve ses séances (CrossFit, Abs, coach privé), choisit son coach, consulte une bibliothèque d'exercices, commande des compléments à retirer à la salle et gere son abonnement.
 
 **Site en ligne : [gymora.alwaysdata.net](https://gymora.alwaysdata.net)**
 
