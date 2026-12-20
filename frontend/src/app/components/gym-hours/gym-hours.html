@@ -1,0 +1,38 @@
+<article class="card">
+  <div class="card-title">
+    <span class="ico"><app-icon name="clock" [size]="22" /></span> Gym Hours
+    <span class="push"></span>
+    <span class="now" [class.open]="calendar.status().open">{{
+      calendar.status().open ? 'Open' : 'Closed'
+    }}</span>
+  </div>
+  <p class="now-text">{{ calendar.status().text }}</p>
+  <ul class="week-hours">
+    <li>
+      <span>Monday – Saturday</span
+      ><b
+        >{{ hourLabel(calendar.weekdayHours().open) }} –
+        {{ hourLabel(calendar.weekdayHours().close) }}</b
+      >
+    </li>
+    <li>
+      <span>Sunday</span
+      ><b
+        >{{ hourLabel(calendar.sundayHours().open) }} –
+        {{ hourLabel(calendar.sundayHours().close) }}</b
+      >
+    </li>
+  </ul>
+  @if (specialDays().length) {
+    <small class="up-title">Coming up</small>
+    <ul class="special">
+      @for (d of specialDays().slice(0, 3); track d.date) {
+        <li [class.closed]="d.closed">
+          <span
+            ><b>{{ fromIso(d.date) | date: 'EEE d MMM' }}</b> {{ d.name }}</span
+          ><em>{{ calendar.label(d) }}</em>
+        </li>
+      }
+    </ul>
+  }
+</article>

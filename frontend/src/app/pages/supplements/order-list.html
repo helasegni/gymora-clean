@@ -1,0 +1,60 @@
+<section id="orders" class="card" aria-labelledby="orders-title">
+  <h2 id="orders-title" class="card-title"><app-icon name="bag" /> My orders</h2>
+  @for (o of visible(); track o.id) {
+    <article
+      class="order"
+      [class.ready]="o.status === 'ready'"
+      [class.collected]="o.status === 'collected'"
+    >
+      <div class="head">
+        <b>Order #{{ o.id }}</b>
+        <small>{{ o.createdAt | date: 'MMM d, y · HH:mm' }}</small>
+        <span
+          class="pill"
+          [class.ok]="o.status === 'ready'"
+          [class.done]="o.status === 'collected'"
+        >
+          @if (o.status === 'collected') {
+            <app-icon name="bag" [size]="12" /> Collected
+          } @else if (o.status === 'ready') {
+            <app-icon name="check" [size]="12" /> Ready for pickup
+          } @else {
+            <app-icon name="clock" [size]="12" /> Preparing
+          }
+        </span>
+      </div>
+      <p class="items">{{ summary(o) }}</p>
+      <div class="foot">
+        <span class="code"
+          >Pickup code <b>{{ o.pickupCode }}</b></span
+        >
+        @if (o.status === 'collected') {
+          <span
+            >Paid <b>{{ o.total }} DT</b> · collected
+            {{ o.collectedAt | date: 'MMM d, HH:mm' }}</span
+          >
+        } @else if (o.status === 'ready') {
+          <span
+            >At the reception · pay <b>{{ o.total }} DT</b> on pickup</span
+          >
+        } @else {
+          <span
+            >Ready around <b>{{ o.readyAt | date: 'HH:mm' }}</b> · pay <b>{{ o.total }} DT</b> at
+            the gym</span
+          >
+        }
+      </div>
+    </article>
+  } @empty {
+    <app-empty-state
+      icon="bag"
+      title="No orders yet"
+      text="Order supplements online, then pick them up and pay at the gym reception."
+    />
+  }
+  @if (orders.orders().length > limit()) {
+    <button type="button" class="link more" (click)="limit.set(orders.orders().length)">
+      Show all {{ orders.orders().length }} orders
+    </button>
+  }
+</section>

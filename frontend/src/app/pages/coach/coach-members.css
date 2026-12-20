@@ -1,0 +1,13 @@
+.star {
+  color: var(--accent);
+}
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+td .pill {
+  text-transform: capitalize;
+}

@@ -1,0 +1,36 @@
+{
+  "name": "gymora-api",
+  "version": "1.0.0",
+  "description": "API REST Gymora (Node.js + Express + SQLite)",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "test": "node --test test/",
+    "setup-email": "node scripts/setup-email.js",
+    "setup-online": "node scripts/setup-online.js",
+    "edit-db": "node --no-warnings --env-file-if-exists=.env scripts/edit-db.js",
+    "watch-db": "node --no-warnings --env-file-if-exists=.env scripts/watch-db.js",
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.js\"",
+    "format:check": "prettier --check \"**/*.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3"
+  }
+}

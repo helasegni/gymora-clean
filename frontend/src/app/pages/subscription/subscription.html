@@ -1,0 +1,127 @@
+<div class="page wrap">
+  <section>
+    <span class="eyebrow">Subscription</span>
+    <h1 class="page-title"><app-letters text="Choose Your Plan" /></h1>
+    <p class="page-sub">Unlock your full potential with a plan that fits your goals.</p>
+
+    @if (sub.pending(); as p) {
+      <div class="awaiting card" role="status">
+        <app-icon name="clock" [size]="26" />
+        <div>
+          <b>Awaiting payment at the reception</b>
+          <p>
+            You chose the <b>{{ sub.pendingPlan()?.name }}</b> plan ({{ p.billing }}). Pay
+            <b>{{ p.amountDue }} DT</b> at the gym reception to activate it. Until then you stay on
+            your current {{ sub.current().name }} plan.
+          </p>
+          <small>Requested on {{ p.since | date: 'MMM d, y · HH:mm' }}</small>
+        </div>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="cancelling()"
+          (click)="cancelRequest()"
+        >
+          Cancel request
+        </button>
+      </div>
+    } @else {
+      <p class="pay-note">
+        <app-icon name="info" [size]="14" /> Plans are paid at the gym reception: your new plan is
+        activated as soon as your payment is recorded.
+      </p>
+    }
+
+    <div class="seg bill" role="radiogroup" aria-label="Billing period">
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="billing() === 'monthly'"
+        [class.on]="billing() === 'monthly'"
+        (click)="billing.set('monthly')"
+      >
+        Monthly
+      </button>
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="billing() === 'yearly'"
+        [class.on]="billing() === 'yearly'"
+        (click)="billing.set('yearly')"
+      >
+        Yearly <span class="save">Save {{ savePct() }}%</span>
+      </button>
+    </div>
+
+    <div class="plans">
+      @for (p of sub.plans(); track p.id) {
+        <article
+          class="plan"
+          [class.pop]="p.popular"
+          [class.current]="sub.planId() === p.id"
+          [class.awaiting]="isAwaiting(p.id)"
+        >
+          @if (p.popular) {
+            <span class="badge badge-most most">Most Popular</span>
+          }
+          <div class="pi"><app-icon [name]="p.icon" [size]="24" /></div>
+          <h2>{{ p.name }}</h2>
+          <p class="tag">{{ p.tagline }}</p>
+          <div class="price">
+            <b>{{ sub.price(p, billing()) }} DT</b><small>/month</small>
+          </div>
+          @if (billing() === 'yearly') {
+            <small class="note">Billed yearly · {{ sub.price(p, 'yearly') * 12 }} DT / year</small>
+          }
+          <ul>
+            @for (f of p.features; track f) {
+              <li><app-icon name="check" [size]="14" /> {{ f }}</li>
+            }
+          </ul>
+          @if (sub.planId() === p.id && sub.billing() === billing() && !sub.expired()) {
+            <button type="button" class="btn btn-ghost btn-block" disabled>Current plan</button>
+          } @else if (isAwaiting(p.id)) {
+            <button type="button" class="btn btn-ghost btn-block" disabled>
+              <app-icon name="clock" [size]="14" /> Awaiting payment
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-block"
+              [class.btn-primary]="p.popular"
+              [class.btn-ghost]="!p.popular"
+              [disabled]="pending() !== null"
+              (click)="choose(p.id)"
+            >
+              @if (pending() === p.id) {
+                <app-spinner [size]="14" />
+              }
+              Choose Plan
+            </button>
+          }
+        </article>
+      }
+    </div>
+
+    <div class="cancel card">
+      <app-icon name="shield" [size]="26" />
+      <div>
+        <b>Cancel anytime</b>
+        <p>No long-term contracts. Manage your subscription easily.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <h2>Why Go Premium?</h2>
+    @for (r of sub.premiumReasons; track r.title) {
+      <div class="why">
+        <span><app-icon [name]="r.icon" [size]="24" /></span>
+        <div>
+          <b>{{ r.title }}</b>
+          <p>{{ r.text }}</p>
+        </div>
+      </div>
+    }
+  </aside>
+</div>

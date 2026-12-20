@@ -1,0 +1,145 @@
+<header class="navbar">
+  <button
+    class="icon-btn burger"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="main-nav"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="menuToggle.emit()"
+  >
+    <app-icon name="menu" />
+  </button>
+
+  <a class="brand" [routerLink]="home()" aria-label="Gymora – Home">
+    <picture>
+      <source media="(max-width: 900px)" srcset="images/logo-mark.webp" />
+      <img
+        class="brand-logo"
+        src="images/logo.webp"
+        alt="Gymora"
+        width="620"
+        height="120"
+        fetchpriority="high"
+      />
+    </picture>
+  </a>
+
+  @if (isMember()) {
+    <label class="search">
+      <app-icon name="search" [size]="18" />
+      <input
+        #q
+        type="search"
+        placeholder="Search exercises, supplements, coaches..."
+        aria-label="Search the exercise library"
+        (keyup.enter)="onSearch(q.value)"
+      />
+    </label>
+  }
+
+  <div class="actions">
+    <div class="pop">
+      <button
+        class="icon-btn"
+        type="button"
+        [attr.aria-label]="
+          unread() > 0 ? 'Notifications, ' + unread() + ' unread' : 'Notifications'
+        "
+        aria-haspopup="true"
+        [attr.aria-expanded]="notifOpen()"
+        (click)="toggleNotif($event)"
+      >
+        <app-icon name="bell" />
+        @if (unread() > 0) {
+          <span class="badge-count" aria-hidden="true">{{ unread() > 9 ? '9+' : unread() }}</span>
+        }
+      </button>
+      @if (notifOpen()) {
+        <div class="menu notif" role="region" aria-label="Notifications">
+          <strong>Notifications</strong>
+          <div class="notif-list">
+            @for (n of notifications(); track n.id) {
+              <a
+                class="notif-item"
+                [class.unread]="n.unread"
+                [routerLink]="n.link || null"
+                (click)="notifOpen.set(false)"
+              >
+                <span>{{ n.title }}</span
+                ><small>{{ n.text }}</small>
+                <time [attr.datetime]="n.date">{{ n.date | date: 'MMM d · HH:mm' }}</time>
+              </a>
+            } @empty {
+              <p class="notif-empty">You're all caught up.</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (isMember()) {
+      <a
+        class="icon-btn"
+        routerLink="/supplements"
+        fragment="cart"
+        [attr.aria-label]="'Cart, ' + cart.count() + ' item' + (cart.count() === 1 ? '' : 's')"
+      >
+        <app-icon name="cart" />
+        @if (cart.count() > 0) {
+          <span class="badge-count">{{ cart.count() }}</span>
+        }
+      </a>
+    }
+
+    <div class="pop user">
+      <button
+        class="user-btn"
+        type="button"
+        aria-haspopup="menu"
+        [attr.aria-label]="isReceptionist() ? 'Account menu, logged in as receptionist' : null"
+        [attr.aria-expanded]="userMenuOpen()"
+        (click)="toggleUserMenu($event)"
+      >
+        @if (isReceptionist()) {
+          <!-- compte de l'accueil : identifié par son rôle, sans nom ni genre -->
+          @if (user.profile().avatarUrl) {
+            <img class="avatar" [src]="user.profile().avatarUrl" alt="" />
+          } @else {
+            <span class="avatar avatar-fallback"><app-icon name="shield" [size]="18" /></span>
+          }
+          <span class="user-name role-name"><small>Logged in as</small><b>Receptionist</b></span>
+        } @else {
+          @if (user.profile().avatarUrl) {
+            <img class="avatar" [src]="user.profile().avatarUrl" [alt]="user.profile().username" />
+          } @else {
+            <span class="avatar avatar-fallback">{{ user.initial() }}</span>
+          }
+          <span class="user-name">{{ user.profile().username }}</span>
+        }
+        <app-icon name="chevron-down" [size]="16" />
+      </button>
+      @if (userMenuOpen()) {
+        <div class="menu" role="menu">
+          <a role="menuitem" [routerLink]="settingsLink()" (click)="userMenuOpen.set(false)"
+            ><app-icon name="user" [size]="16" /> Account &amp; Profile</a
+          >
+          @if (isMember()) {
+            <a role="menuitem" routerLink="/subscription" (click)="userMenuOpen.set(false)"
+              ><app-icon name="card" [size]="16" /> Subscription</a
+            >
+            <a
+              role="menuitem"
+              routerLink="/contact"
+              [queryParams]="{ topic: 'feedback' }"
+              (click)="userMenuOpen.set(false)"
+              ><app-icon name="mail" [size]="16" /> Feedback &amp; report an issue</a
+            >
+          }
+          <button role="menuitem" type="button" class="danger" (click)="logout()">
+            <app-icon name="logout" [size]="16" /> Log out
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

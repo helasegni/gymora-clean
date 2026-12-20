@@ -1,0 +1,171 @@
+<div class="page">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Fuel your progress</span>
+      <h1>PREMIUM SUPPLEMENTS<br />FOR <em>REAL RESULTS</em></h1>
+      <p>
+        High-quality supplements to support your training, boost your performance and help you reach
+        your goals.
+      </p>
+    </div>
+  </section>
+
+  <div class="cats" role="tablist" aria-label="Product categories">
+    @for (c of categories; track c.id) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="category() === c.id"
+        [class.on]="category() === c.id"
+        (click)="pick(c.id)"
+      >
+        <app-icon [name]="c.icon" [size]="22" /><span>{{ c.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="bar">
+    <h2>{{ title() }}</h2>
+    <label class="sort"
+      >Sort by
+      <select class="input" [value]="sort()" (change)="onSort($any($event.target).value)">
+        <option value="popular">Most Popular</option>
+        <option value="rating">Top Rated</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid">
+    @for (p of products(); track p.id; let i = $index) {
+      <article class="prod">
+        @if (p.badge) {
+          <span
+            class="badge"
+            [class.badge-bestseller]="p.badge === 'Bestseller'"
+            [class.badge-popular]="p.badge === 'Popular'"
+            >{{ p.badge }}</span
+          >
+        }
+        <div class="pic">
+          @if (p.image) {
+            <img
+              [src]="p.image"
+              [alt]="p.name"
+              [attr.loading]="i < 4 ? 'eager' : 'lazy'"
+              decoding="async"
+              width="240"
+              height="240"
+            />
+          } @else {
+            <app-icon name="jar" [size]="64" />
+          }
+        </div>
+        <h3>{{ p.name }}</h3>
+        <div class="stars" [attr.aria-label]="'Rated ' + p.rating + ' out of 5'">
+          @for (s of stars(p.rating); track s) {
+            <app-icon name="star" [size]="12" />
+          }
+          <small>{{ p.rating }} ({{ p.reviews }})</small>
+        </div>
+        <small class="size">{{ p.size }}</small>
+        <b class="price">{{ p.price }} DT</b>
+        <button type="button" class="btn btn-outline btn-sm btn-block" (click)="add(p)">
+          @if (justAdded() === p.id) {
+            <app-icon name="check" [size]="14" /> Added
+          } @else {
+            <app-icon name="cart" [size]="14" /> Add to cart<span class="sr-only"
+              >: {{ p.name }}</span
+            >
+          }
+        </button>
+      </article>
+    }
+  </div>
+
+  <div class="trust">
+    @for (t of trust; track t.title) {
+      <div>
+        <app-icon [name]="t.icon" /><span
+          ><b>{{ t.title }}</b
+          ><small>{{ t.text }}</small></span
+        >
+      </div>
+    }
+  </div>
+
+  <!-- Cart -->
+  <section id="cart" class="card cart">
+    <div class="card-title">
+      <app-icon name="cart" /> Cart <span class="push"></span
+      ><small>{{ cart.count() }} item{{ cart.count() === 1 ? '' : 's' }}</small>
+    </div>
+    @if (orderMsg(); as m) {
+      <p role="status" [class.success-msg]="m.ok" [class.error]="!m.ok">{{ m.text }}</p>
+    }
+    @if (cart.items().length === 0) {
+      @if (!orderMsg()?.ok) {
+        <app-empty-state
+          icon="cart"
+          title="Your cart is empty"
+          text="Add a supplement above to start your order."
+        />
+      }
+    } @else {
+      <ul>
+        @for (i of cart.items(); track i.product.id) {
+          <li>
+            <span class="n"
+              ><b>{{ i.product.name }}</b
+              ><small>{{ i.product.size }} · {{ i.product.price }} DT</small></span
+            >
+            <span class="qty">
+              <button
+                type="button"
+                [attr.aria-label]="'Decrease quantity of ' + i.product.name"
+                (click)="cart.setQty(i.product.id, i.qty - 1)"
+              >
+                <app-icon name="minus" [size]="14" />
+              </button>
+              <b>{{ i.qty }}</b>
+              <button
+                type="button"
+                [attr.aria-label]="'Increase quantity of ' + i.product.name"
+                (click)="cart.setQty(i.product.id, i.qty + 1)"
+              >
+                <app-icon name="plus" [size]="14" />
+              </button>
+            </span>
+            <b class="line">{{ i.qty * i.product.price }} DT</b>
+            <button
+              type="button"
+              class="rm"
+              [attr.aria-label]="'Remove ' + i.product.name"
+              (click)="cart.remove(i.product.id)"
+            >
+              <app-icon name="trash" [size]="16" />
+            </button>
+          </li>
+        }
+      </ul>
+      <div class="total">
+        <span>Total <small>· paid at the gym</small></span
+        ><b>{{ cart.total() }} DT</b>
+      </div>
+      <p class="pickup-note">
+        <app-icon name="pin" [size]="16" /> No delivery: pick up your order and pay at the gym
+        reception. It is usually ready within 30 minutes.
+      </p>
+      <button type="button" class="btn btn-primary" [disabled]="checkingOut()" (click)="checkout()">
+        @if (checkingOut()) {
+          <app-spinner [size]="14" /> Placing order…
+        } @else {
+          <app-icon name="bag" [size]="16" /> Order for pickup
+        }
+      </button>
+    }
+  </section>
+
+  <app-order-list />
+</div>

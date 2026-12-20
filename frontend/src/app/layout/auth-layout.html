@@ -1,0 +1,66 @@
+<div class="auth">
+  <app-bg-video class="auth-video" />
+  <!-- ===== panneau de marque ===== -->
+  <section class="hero" aria-label="Gymora">
+    <div class="bg" aria-hidden="true">
+      <span class="glow g1"></span>
+      <span class="glow g2"></span>
+      <span class="grid-lines"></span>
+    </div>
+
+    <img
+      class="logo"
+      src="images/logo.webp"
+      alt="Gymora"
+      width="620"
+      height="120"
+      fetchpriority="high"
+    />
+
+    <div class="pitch">
+      <span class="eyebrow">Train · Track · Transform</span>
+      <h2 class="headline">
+        @for (w of words; track w; let i = $index) {
+          <span
+            class="word"
+            [class.hl]="w === 'strongest'"
+            [style.animation-delay.ms]="200 + i * 110"
+            >{{ w }}</span
+          >
+          {{ ' ' }}
+        }
+      </h2>
+
+      <!-- tracé « battement de cœur » dessiné à l'apparition -->
+      <svg class="pulse" viewBox="0 0 400 40" aria-hidden="true">
+        <path d="M0 20 H140 L155 6 L170 34 L185 2 L200 38 L215 20 H400" />
+      </svg>
+
+      <div class="quotes" aria-live="polite">
+        @for (q of quotes; track q; let i = $index) {
+          <p class="quote" [class.on]="quote() === i" [attr.aria-hidden]="quote() !== i">
+            {{ q }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <ul class="perks">
+      @for (p of perks; track p.title; let i = $index) {
+        <li [style.animation-delay.ms]="900 + i * 150">
+          <span class="pi"><img [src]="p.image" width="24" height="24" alt="" /></span>
+          <span
+            ><b>{{ p.title }}</b
+            ><small>{{ p.text }}</small></span
+          >
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- ===== formulaire ===== -->
+  <main class="panel">
+    <router-outlet />
+    <p class="foot">© Gymora · Smart gym management</p>
+  </main>
+</div>

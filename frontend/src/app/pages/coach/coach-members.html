@@ -1,0 +1,107 @@
+<div class="page">
+  <header class="page-head">
+    <span class="eyebrow">Coach space</span>
+    <h1 class="page-title"><app-letters text="My Members" /></h1>
+    <p class="page-sub">
+      Members who train with you or chose you as their coach, with their latest measurements.
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <input
+      class="input"
+      type="search"
+      placeholder="Search a member…"
+      aria-label="Search a member"
+      (input)="query.set($any($event.target).value)"
+    />
+    <span class="push"></span>
+    <span class="muted"
+      >{{ filtered().length }} member{{ filtered().length === 1 ? '' : 's' }}</span
+    >
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton height="18px" /><br /><app-skeleton height="18px" /></div>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (!filtered().length) {
+    <app-empty-state
+      icon="users"
+      title="No members yet"
+      text="Members appear here when they book a private session with you or pick you as their coach."
+    />
+  } @else {
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Plan</th>
+            <th class="num">Weight</th>
+            <th class="num">Body fat</th>
+            <th class="num">Muscle</th>
+            <th class="num">Sessions</th>
+            <th class="num">Attendance</th>
+            <th>Next session</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of filtered(); track m.id) {
+            <tr>
+              <td>
+                <div class="who">
+                  @if (m.avatarUrl) {
+                    <img class="av" [src]="m.avatarUrl" alt="" />
+                  } @else {
+                    <span class="av">{{ m.name.charAt(0) }}</span>
+                  }
+                  <span
+                    ><b>{{ m.name }}</b
+                    ><small
+                      >{{ m.email }}
+                      @if (m.preferred) {
+                        · <span class="star">your member</span>
+                      }
+                    </small></span
+                  >
+                </div>
+              </td>
+              <td>
+                <span class="pill">{{ m.planId ?? '–' }}</span>
+              </td>
+              <td class="num">{{ m.weightKg }} kg</td>
+              <td class="num">{{ m.bodyFatPct }} %</td>
+              <td class="num">{{ m.muscleMassPct }} %</td>
+              <td class="num">{{ m.sessions }}</td>
+              <td class="num">
+                @if (m.attended + m.noShows) {
+                  <span
+                    class="pill"
+                    [class.ok]="rate(m) >= 75"
+                    [class.bad]="rate(m) < 50"
+                    [class.warn]="rate(m) >= 50 && rate(m) < 75"
+                    >{{ rate(m) }} %</span
+                  >
+                } @else {
+                  <span class="muted">–</span>
+                }
+              </td>
+              <td>
+                @if (m.nextSession; as n) {
+                  {{ when(n) | date: 'EEE d MMM' }} · {{ hourLabel(n.hour) }}
+                } @else {
+                  <span class="muted">None booked</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <p class="hint muted">
+    <app-icon name="info" [size]="14" /> Attendance counts the sessions you marked as attended or
+    no-show in your schedule.
+  </p>
+</div>

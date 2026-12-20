@@ -1,0 +1,87 @@
+<div class="box">
+  <h1>Create your account</h1>
+  <p class="sub">Gymora is for everyone — start building the habit.</p>
+  <form (ngSubmit)="submit()">
+    <div class="field">
+      <label for="name">Username</label>
+      <input
+        id="name"
+        class="input"
+        name="name"
+        autocomplete="username"
+        required
+        [(ngModel)]="username"
+      />
+    </div>
+    <div class="field">
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        name="email"
+        autocomplete="email"
+        required
+        [(ngModel)]="email"
+      />
+    </div>
+    <div class="field">
+      <span class="label" id="gender-lbl">Gender</span>
+      <div class="seg" role="radiogroup" aria-labelledby="gender-lbl">
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="gender() === 'male'"
+          [class.on]="gender() === 'male'"
+          (click)="gender.set('male')"
+        >
+          Male
+        </button>
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="gender() === 'female'"
+          [class.on]="gender() === 'female'"
+          (click)="gender.set('female')"
+        >
+          Female
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="pw">Password</label>
+      <input
+        id="pw"
+        class="input"
+        type="password"
+        name="pw"
+        autocomplete="new-password"
+        required
+        [(ngModel)]="password"
+      />
+    </div>
+    <div class="field">
+      <label for="pw2">Confirm password</label>
+      <input
+        id="pw2"
+        class="input"
+        type="password"
+        name="pw2"
+        autocomplete="new-password"
+        required
+        [(ngModel)]="confirm"
+      />
+    </div>
+    @if (error()) {
+      <span class="error">{{ error() }}</span>
+    }
+    <button class="btn btn-primary btn-block" type="submit" [disabled]="loading()">
+      @if (loading()) {
+        <app-spinner [size]="14" /> Creating account…
+      } @else {
+        Sign up
+      }
+    </button>
+  </form>
+  <p class="alt">Already a member? <a routerLink="/login">Log in</a></p>
+</div>

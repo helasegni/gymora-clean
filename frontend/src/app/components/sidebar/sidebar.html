@@ -1,0 +1,32 @@
+<aside class="sidebar" id="main-nav" [class.open]="open()">
+  @if (roleLabel()) {
+    <span class="role-tag">{{ roleLabel() }}</span>
+  }
+  <nav aria-label="Main navigation">
+    @for (l of links(); track l.path) {
+      <a
+        [routerLink]="l.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: !!l.exact }"
+        ariaCurrentWhenActive="page"
+        (click)="closed.emit()"
+      >
+        <app-icon [name]="l.icon" aria-hidden="true" />
+        <span>{{ l.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="hours" [class.open]="calendar.status().open">
+    <span class="dot" aria-hidden="true"></span>
+    <span>{{ calendar.status().text }}</span>
+  </div>
+
+  <div class="promo">
+    <p>Discipline today.<br />Results tomorrow.</p>
+    <span class="promo-bar" aria-hidden="true"></span>
+  </div>
+</aside>
+@if (open()) {
+  <div class="backdrop" aria-hidden="true" (click)="closed.emit()"></div>
+}

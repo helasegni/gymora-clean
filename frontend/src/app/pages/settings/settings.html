@@ -1,0 +1,448 @@
+<div class="page">
+  <header class="page-head">
+    <h1 class="page-title"><app-icon name="cog" [size]="28" /> <app-letters text="Settings" /></h1>
+    <p class="page-sub">Manage your account and preferences.</p>
+  </header>
+
+  <!-- Account & Profile -->
+  <section class="card">
+    <div class="card-title"><app-icon name="user" /> Account &amp; Profile</div>
+    <p class="hint">Your basic information and account settings.</p>
+    <div class="acc">
+      <div class="avatar">
+        @if (avatarUrl()) {
+          <img [src]="avatarUrl()" alt="Profile picture" />
+        } @else if (isReceptionist()) {
+          <app-icon name="shield" [size]="44" />
+        } @else {
+          <span>{{ (username() || '?').charAt(0).toUpperCase() }}</span>
+        }
+      </div>
+      <div class="cols">
+        @if (isReceptionist()) {
+          <div class="field">
+            <span class="label">Account type</span>
+            <span class="role-chip"
+              ><app-icon name="shield" [size]="14" /> Receptionist · Reception desk</span
+            >
+          </div>
+        } @else {
+          <div class="field">
+            <label for="username">Username</label
+            ><input id="username" class="input" name="username" [(ngModel)]="username" />
+          </div>
+        }
+        <div class="field">
+          <label for="email">Email address</label
+          ><input id="email" class="input" type="email" name="email" [(ngModel)]="email" />
+        </div>
+        @if (!isReceptionist()) {
+          <div class="field">
+            <span class="label" id="gender-lbl">Gender</span>
+            <div class="seg" role="radiogroup" aria-labelledby="gender-lbl">
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="gender() === 'male'"
+                [class.on]="gender() === 'male'"
+                (click)="gender.set('male')"
+              >
+                Male
+              </button>
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="gender() === 'female'"
+                [class.on]="gender() === 'female'"
+                (click)="gender.set('female')"
+              >
+                Female
+              </button>
+            </div>
+          </div>
+        }
+        <div class="field">
+          <label for="phone">Phone number</label
+          ><input id="phone" class="input" type="tel" name="phone" [(ngModel)]="phone" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Personal Information -->
+  <section class="card">
+    <div class="card-title"><app-icon name="user" /> Personal Information</div>
+    <p class="hint">Update your personal details.</p>
+    <div class="cols4">
+      <div class="field">
+        <label for="fn">First name</label
+        ><input id="fn" class="input" name="fn" [(ngModel)]="firstName" />
+      </div>
+      <div class="field">
+        <label for="ln">Last name</label
+        ><input id="ln" class="input" name="ln" [(ngModel)]="lastName" />
+      </div>
+      <div class="field">
+        <label for="dob">Date of birth</label
+        ><input id="dob" class="input" type="date" name="dob" [(ngModel)]="birthDate" />
+      </div>
+      <div class="field">
+        <span class="label">Profile picture</span>
+        <div class="photo-actions">
+          <label class="btn btn-ghost file"
+            ><app-icon name="camera" [size]="16" /> {{ avatarUrl() ? 'Change photo' : 'Add photo' }}
+            <input type="file" [accept]="imageTypes" class="sr-only" (change)="onPhoto($event)"
+          /></label>
+          @if (avatarUrl()) {
+            <button
+              type="button"
+              class="btn btn-ghost file"
+              aria-label="Remove profile picture"
+              title="Remove profile picture"
+              (click)="avatarUrl.set('')"
+            >
+              <app-icon name="trash" [size]="16" />
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Address -->
+  <section class="card">
+    <div class="card-title"><app-icon name="pin" /> Address</div>
+    <p class="hint">Manage your shipping and billing addresses.</p>
+    @for (a of addresses(); track a.id) {
+      <div class="addr">
+        <app-icon name="pin" [size]="18" /><span
+          ><b>{{ a.label }}</b> — {{ a.line1 }}<br /><small
+            >{{ a.city }}, {{ a.zip }} {{ a.country }}</small
+          ></span
+        >
+        <button type="button" class="rm" aria-label="Remove address" (click)="removeAddress(a.id)">
+          <app-icon name="trash" [size]="16" />
+        </button>
+      </div>
+    }
+    @if (addingAddress()) {
+      <div class="cols4 new">
+        <div class="field">
+          <label for="al">Label</label
+          ><input
+            id="al"
+            class="input"
+            placeholder="Home"
+            [value]="newAddress().label"
+            (input)="setNew('label', $any($event.target).value)"
+          />
+        </div>
+        <div class="field">
+          <label for="a1">Street</label
+          ><input
+            id="a1"
+            class="input"
+            [value]="newAddress().line1"
+            (input)="setNew('line1', $any($event.target).value)"
+          />
+        </div>
+        <div class="field">
+          <label for="ac">City</label
+          ><input
+            id="ac"
+            class="input"
+            [value]="newAddress().city"
+            (input)="setNew('city', $any($event.target).value)"
+          />
+        </div>
+        <div class="field">
+          <label for="az">ZIP</label
+          ><input
+            id="az"
+            class="input"
+            [value]="newAddress().zip"
+            (input)="setNew('zip', $any($event.target).value)"
+          />
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary btn-sm" (click)="addAddress()">
+          Save address
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="addingAddress.set(false)">
+          Cancel
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="addingAddress.set(true)">
+        <app-icon name="plus" [size]="14" /> Add a new address
+      </button>
+    }
+  </section>
+
+  <div class="two">
+    <!-- Notifications & Preferences -->
+    <section class="card">
+      <div class="card-title"><app-icon name="bell" /> Notifications &amp; Preferences</div>
+      <p class="hint">Choose what you want to be notified about.</p>
+      @for (p of prefList; track p.key) {
+        <div class="sw">
+          <span>{{ p.label }}</span>
+          <button
+            type="button"
+            class="switch"
+            role="switch"
+            [class.on]="prefs()[p.key]"
+            [attr.aria-checked]="prefs()[p.key]"
+            [attr.aria-label]="p.label"
+            (click)="togglePref(p.key)"
+          ></button>
+        </div>
+      }
+      <!-- préférence propre à cet appareil, appliquée tout de suite -->
+      <div class="sw">
+        <span id="motion-label"
+          >Animations
+          @if (motion.pref() === 'system' && motion.systemReduced()) {
+            <small class="note">Off in this device's system settings</small>
+          }
+        </span>
+        <div class="seg" role="radiogroup" aria-labelledby="motion-label">
+          @for (m of motionOptions; track m.id) {
+            <button
+              type="button"
+              role="radio"
+              [class.on]="motion.pref() === m.id"
+              [attr.aria-checked]="motion.pref() === m.id"
+              (click)="motion.set(m.id)"
+            >
+              {{ m.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Security -->
+    <section class="card">
+      <div class="card-title"><app-icon name="shield" /> Security</div>
+      <p class="hint">Keep your account safe.</p>
+      <button type="button" class="srow" (click)="pwOpen.set(!pwOpen())">
+        <app-icon name="lock" [size]="18" /> Change password
+        <app-icon name="chevron-right" [size]="16" />
+      </button>
+      @if (pwOpen()) {
+        <div class="pw">
+          <input
+            class="input"
+            type="password"
+            placeholder="Current password"
+            autocomplete="current-password"
+            [value]="pwOld()"
+            (input)="pwOld.set($any($event.target).value)"
+          />
+          <input
+            class="input"
+            type="password"
+            placeholder="New password (8+ characters)"
+            autocomplete="new-password"
+            [value]="pwNew()"
+            (input)="pwNew.set($any($event.target).value)"
+          />
+          <button type="button" class="btn btn-primary btn-sm" (click)="changePassword()">
+            Update password
+          </button>
+          @if (pwMsg(); as m) {
+            <small [class.error]="!m.ok" [class.success-msg]="m.ok">{{ m.text }}</small>
+          }
+        </div>
+      }
+      <div class="srow static">
+        <app-icon name="shield" [size]="18" /> Two-factor authentication
+        <span class="state" [class.on]="twoFactor()">{{
+          twoFactor() ? 'Enabled' : 'Disabled'
+        }}</span>
+        <button
+          type="button"
+          class="switch"
+          role="switch"
+          [class.on]="twoFactor() || tfStep() === 'setup'"
+          [attr.aria-checked]="twoFactor()"
+          aria-label="Two-factor authentication"
+          aria-controls="tf-panel"
+          [disabled]="tfBusy()"
+          (click)="toggleTwoFactor()"
+        ></button>
+      </div>
+      <div id="tf-panel">
+        @if (tfStep() === 'setup') {
+          <form class="pw tf" (ngSubmit)="confirmTwoFactor()">
+            <small class="muted"
+              >We sent a 6-digit code to <b>{{ tfEmail() }}</b
+              >. Enter it to turn on two-factor authentication: every login will then ask for a code
+              sent to this address.</small
+            >
+            <input
+              class="input code-input"
+              name="tf-code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="••••••"
+              aria-label="Verification code"
+              [ngModel]="tfCode()"
+              (ngModelChange)="tfCode.set($event)"
+            />
+            <div class="row">
+              <button type="submit" class="btn btn-primary btn-sm" [disabled]="tfBusy()">
+                @if (tfBusy()) {
+                  <app-spinner [size]="14" />
+                }
+                Verify &amp; enable
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                [disabled]="tfBusy()"
+                (click)="sendSetupCode()"
+              >
+                Resend code
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="cancelTwoFactor()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        } @else if (tfStep() === 'disable') {
+          <form class="pw tf" (ngSubmit)="disableTwoFactor()">
+            <small class="muted"
+              >Confirm with your password to turn off two-factor authentication.</small
+            >
+            <input
+              class="input"
+              type="password"
+              name="tf-password"
+              autocomplete="current-password"
+              placeholder="Current password"
+              aria-label="Current password"
+              [ngModel]="tfPassword()"
+              (ngModelChange)="tfPassword.set($event)"
+            />
+            <div class="row">
+              <button type="submit" class="btn btn-primary btn-sm btn-danger" [disabled]="tfBusy()">
+                Turn off
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="cancelTwoFactor()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        }
+        @if (tfMsg(); as m) {
+          <small class="tf-msg" [class.error]="!m.ok" [class.success-msg]="m.ok" role="status">{{
+            m.text
+          }}</small>
+        }
+      </div>
+      <button type="button" class="srow" (click)="logoutEverywhere()">
+        <app-icon name="logout" [size]="18" /> Log out from all devices
+        <app-icon name="chevron-right" [size]="16" />
+      </button>
+    </section>
+  </div>
+
+  @if (isMember()) {
+    <section class="card danger-zone">
+      <div class="card-title"><app-icon name="alert" /> Delete account</div>
+      <p class="hint">
+        Permanently delete your Gymora account: profile, subscription, bookings, orders and
+        messages. This cannot be undone.
+      </p>
+      <button type="button" class="btn btn-ghost btn-sm del-btn" (click)="openDelete()">
+        <app-icon name="trash" [size]="14" /> Delete my account
+      </button>
+    </section>
+  }
+
+  <div class="save" [class.dirty]="dirty()">
+    @if (dirty()) {
+      <span class="unsaved" role="status"><i></i> You have unsaved changes</span>
+    }
+    <button
+      type="button"
+      class="btn btn-ghost"
+      [disabled]="!dirty() || saving()"
+      (click)="discard()"
+    >
+      <app-icon name="undo" [size]="16" /> Discard changes
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="!dirty() || saving()"
+      (click)="save()"
+    >
+      @if (saving()) {
+        <app-spinner [size]="14" /> Saving…
+      } @else {
+        Save changes
+      }
+    </button>
+  </div>
+</div>
+
+@if (deleting()) {
+  <app-modal label="Delete your account" (closed)="deleting.set(false)">
+    <h2 class="dlg-title">Delete your account?</h2>
+    <div class="danger-box" role="alert">
+      <app-icon name="alert" [size]="20" />
+      <p>
+        Your profile, subscription, upcoming bookings, orders and messages will be
+        <b>permanently deleted</b>. A remaining paid period is not refunded.
+      </p>
+    </div>
+    <form class="del-form" (ngSubmit)="deleteAccount()">
+      <div class="field">
+        <label for="del-pw">Password</label>
+        <input
+          id="del-pw"
+          class="input"
+          type="password"
+          name="del-pw"
+          autocomplete="current-password"
+          [ngModel]="deletePassword()"
+          (ngModelChange)="deletePassword.set($event)"
+        />
+      </div>
+      <div class="field">
+        <label for="del-confirm">Type <b>DELETE</b> to confirm</label>
+        <input
+          id="del-confirm"
+          class="input"
+          name="del-confirm"
+          autocomplete="off"
+          [ngModel]="deleteConfirm()"
+          (ngModelChange)="deleteConfirm.set($event)"
+        />
+      </div>
+      @if (deleteError()) {
+        <span class="error" role="alert">{{ deleteError() }}</span>
+      }
+      <div class="row end">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="deleting.set(false)">
+          Keep my account
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm btn-danger"
+          [disabled]="deleteBusy() || deleteConfirm().trim().toUpperCase() !== 'DELETE'"
+        >
+          @if (deleteBusy()) {
+            <app-spinner [size]="14" />
+          }
+          Delete permanently
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

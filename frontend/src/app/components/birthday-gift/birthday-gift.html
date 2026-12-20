@@ -1,0 +1,42 @@
+@if (birthday.status(); as b) {
+  @if (b.birthday) {
+    <article class="card gift" [class.celebrate]="celebrate()" aria-live="polite">
+      <div class="confetti" aria-hidden="true">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {
+          <i></i>
+        }
+      </div>
+      <span class="gift-ico"><app-icon name="gift" [size]="26" /></span>
+      <div class="gift-body">
+        <b>Happy birthday, {{ user.profile().firstName || user.profile().username }}! 🎂</b>
+        @if (b.reward; as r) {
+          @if (r.redeemedAt) {
+            <p>Your protein bar was handed over. Enjoy it and have a great workout!</p>
+          } @else {
+            <p>Show this code at the reception to get your free protein bar:</p>
+            <span class="gift-code">{{ r.code }}</span>
+            <small>Valid until {{ r.expiresAt | date: 'EEE d MMM, HH:mm' }}</small>
+          }
+        } @else if (b.activeMembership) {
+          <p>
+            A <b>free protein bar</b> is waiting for you at the reception. Claim it and pick it up
+            before {{ b.availableUntil | date: 'EEE d MMM, HH:mm' }}.
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            [disabled]="claiming()"
+            (click)="claimGift()"
+          >
+            <app-icon name="gift" [size]="14" /> Claim my protein bar
+          </button>
+        } @else {
+          <p>
+            Members with an active plan get a free protein bar on their birthday.
+            <a class="link" routerLink="/subscription">Renew your plan</a> to claim it.
+          </p>
+        }
+      </div>
+    </article>
+  }
+}

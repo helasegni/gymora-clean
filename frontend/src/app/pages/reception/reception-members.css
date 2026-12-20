@@ -1,0 +1,64 @@
+.count {
+  opacity: 0.7;
+  font-size: 10px;
+}
+.current {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.current span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bad-text {
+  color: #ff6b6b !important;
+}
+.pending {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: rgba(242, 87, 45, 0.08);
+  margin-bottom: 12px;
+}
+.pending app-icon {
+  color: var(--accent);
+}
+.pending div {
+  display: grid;
+}
+.pending small {
+  color: var(--muted);
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 18px 0;
+}
+.due {
+  margin-right: auto;
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.due b {
+  color: var(--text);
+}
+.temp {
+  font-family: ui-monospace, monospace;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  padding: 14px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed var(--accent);
+  margin-bottom: 16px;
+  user-select: all;
+}

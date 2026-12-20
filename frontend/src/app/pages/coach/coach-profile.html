@@ -1,0 +1,69 @@
+<div class="page narrow">
+  <header class="page-head">
+    <span class="eyebrow">Coach space</span>
+    <h1 class="page-title"><app-letters text="Coach Profile" /></h1>
+    <p class="page-sub">This is what members see on the Coaches page when they choose a coach.</p>
+  </header>
+
+  <div class="layout">
+    <form class="card form" (ngSubmit)="save()">
+      <div class="field">
+        <span class="label">Photo</span>
+        <div class="photo-row">
+          <img class="photo" [src]="photo()" alt="Your coach photo" width="120" height="150" />
+          <label class="btn btn-ghost btn-sm">
+            <app-icon name="camera" [size]="16" /> Change photo
+            <input type="file" [accept]="imageTypes" hidden (change)="pick($event)" />
+          </label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="spec">Specialty</label>
+        <input
+          id="spec"
+          class="input"
+          name="spec"
+          maxlength="60"
+          [(ngModel)]="specialty"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="bio">Bio</label>
+        <textarea
+          id="bio"
+          class="input"
+          name="bio"
+          rows="5"
+          maxlength="400"
+          [(ngModel)]="bio"
+        ></textarea>
+        <small class="muted">{{ bio.length }} / 400</small>
+      </div>
+      <div class="actions">
+        <button
+          class="btn btn-ghost"
+          type="button"
+          [disabled]="saving() || !dirty()"
+          (click)="discard()"
+        >
+          <app-icon name="undo" [size]="16" /> Discard changes
+        </button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving() || !dirty()">
+          @if (saving()) {
+            <app-spinner [size]="14" />
+          }
+          Save profile
+        </button>
+      </div>
+    </form>
+
+    <aside class="card preview" aria-label="Preview">
+      <small class="label">Preview</small>
+      <img [src]="photo()" alt="" width="240" height="300" />
+      <h2>Coach {{ name() }}</h2>
+      <span class="spec">{{ specialty || '…' }}</span>
+      <p>{{ bio }}</p>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,177 @@
+:host {
+  display: block;
+}
+.gift {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-color: rgba(242, 87, 45, 0.45);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(242, 87, 45, 0.22), transparent 55%), var(--card);
+  animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.gift-ico {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a45, var(--accent-strong));
+  box-shadow: 0 10px 24px rgba(242, 87, 45, 0.4);
+  animation: gift-wiggle 2.8s ease-in-out 0.6s infinite;
+}
+.gift-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+.gift-body p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.gift-body small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.gift-code {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  background: rgba(242, 87, 45, 0.08);
+}
+@keyframes gift-wiggle {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  89% {
+    transform: rotate(-9deg) scale(1.06);
+  }
+  92% {
+    transform: rotate(8deg) scale(1.06);
+  }
+  95% {
+    transform: rotate(-4deg);
+  }
+}
+/* confettis : jouées une fois quand le cadeau est réclamé */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: 40%;
+  left: 30px;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0;
+  background: var(--accent);
+}
+.confetti i:nth-child(3n) {
+  background: #ffd166;
+}
+.confetti i:nth-child(3n + 1) {
+  background: #29b3ab;
+}
+.celebrate .confetti i {
+  animation: confetti 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.confetti i:nth-child(1) {
+  --dx: 62px;
+  --dy: -40px;
+  --r: 67deg;
+  animation-delay: 0.05s !important;
+}
+.confetti i:nth-child(2) {
+  --dx: 84px;
+  --dy: -10px;
+  --r: 134deg;
+  animation-delay: 0.1s !important;
+}
+.confetti i:nth-child(3) {
+  --dx: 106px;
+  --dy: 20px;
+  --r: 201deg;
+  animation-delay: 0.15s !important;
+}
+.confetti i:nth-child(4) {
+  --dx: 128px;
+  --dy: -70px;
+  --r: 268deg;
+  animation-delay: 0s !important;
+}
+.confetti i:nth-child(5) {
+  --dx: 150px;
+  --dy: -40px;
+  --r: 335deg;
+  animation-delay: 0.05s !important;
+}
+.confetti i:nth-child(6) {
+  --dx: 172px;
+  --dy: -10px;
+  --r: 402deg;
+  animation-delay: 0.1s !important;
+}
+.confetti i:nth-child(7) {
+  --dx: 194px;
+  --dy: 20px;
+  --r: 469deg;
+  animation-delay: 0.15s !important;
+}
+.confetti i:nth-child(8) {
+  --dx: 216px;
+  --dy: -70px;
+  --r: 536deg;
+  animation-delay: 0s !important;
+}
+.confetti i:nth-child(9) {
+  --dx: 238px;
+  --dy: -40px;
+  --r: 603deg;
+  animation-delay: 0.05s !important;
+}
+.confetti i:nth-child(10) {
+  --dx: 260px;
+  --dy: -10px;
+  --r: 670deg;
+  animation-delay: 0.1s !important;
+}
+.confetti i:nth-child(11) {
+  --dx: 282px;
+  --dy: 20px;
+  --r: 737deg;
+  animation-delay: 0.15s !important;
+}
+.confetti i:nth-child(12) {
+  --dx: 304px;
+  --dy: -70px;
+  --r: 804deg;
+  animation-delay: 0s !important;
+}
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--r));
+  }
+}

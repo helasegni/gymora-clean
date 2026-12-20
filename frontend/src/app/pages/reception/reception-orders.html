@@ -1,0 +1,95 @@
+<div class="page">
+  <header class="page-head">
+    <span class="eyebrow">Reception desk</span>
+    <h1 class="page-title"><app-letters text="Supplement Orders" /></h1>
+    <p class="page-sub">
+      Members order online, then pay and pick up here. Search the pickup code they show you.
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <input
+      class="input"
+      type="search"
+      placeholder="Pickup code (GYM-0012) or name…"
+      aria-label="Search orders"
+      (input)="query.set($any($event.target).value)"
+    />
+    <div class="seg" role="radiogroup" aria-label="Order status">
+      @for (t of tabs; track t.id) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="tab() === t.id"
+          [class.on]="tab() === t.id"
+          (click)="tab.set(t.id)"
+        >
+          {{ t.label }} <span class="count">{{ count(t.id) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton height="18px" /><br /><app-skeleton height="18px" /></div>
+  } @else {
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Member</th>
+            <th>Items</th>
+            <th>Ordered</th>
+            <th class="num">Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of filtered(); track o.id) {
+            <tr>
+              <td>
+                <b class="code">{{ o.pickupCode }}</b>
+              </td>
+              <td>{{ o.member.name }}</td>
+              <td class="muted items">{{ summary(o) }}</td>
+              <td class="muted">{{ o.createdAt | date: 'MMM d, HH:mm' }}</td>
+              <td class="num">
+                <b>{{ o.total }} DT</b>
+              </td>
+              <td>
+                <span
+                  class="pill"
+                  [class.ok]="o.status === 'ready'"
+                  [class.warn]="o.status === 'preparing'"
+                  >{{ statusLabel(o.status) }}</span
+                >
+              </td>
+              <td class="num">
+                @if (o.status !== 'collected') {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-primary]="o.status === 'ready'"
+                    [class.btn-ghost]="o.status !== 'ready'"
+                    [disabled]="busy() === o.id"
+                    (click)="collect(o)"
+                  >
+                    <app-icon name="check" [size]="14" /> Paid &amp; collected
+                  </button>
+                } @else {
+                  <small class="muted">{{ o.collectedAt | date: 'MMM d, HH:mm' }}</small>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">No order here.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

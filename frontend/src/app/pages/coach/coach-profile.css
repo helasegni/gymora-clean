@@ -1,0 +1,46 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 20px;
+  align-items: start;
+}
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.photo {
+  width: 90px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.preview {
+  display: grid;
+  gap: 8px;
+}
+.preview img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.preview h2 {
+  font-size: 17px;
+}
+.spec {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.preview p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

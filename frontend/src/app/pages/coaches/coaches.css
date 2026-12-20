@@ -1,0 +1,140 @@
+.mine {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  border-color: rgba(242, 87, 45, 0.45);
+}
+.mine img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+.mine div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mine b {
+  font-size: 18px;
+}
+.mine small,
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.coach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+.coach-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  scroll-margin-top: calc(var(--navbar-h) + 20px);
+  animation: fade-up 0.35s ease-out both;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.coach-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.coach-card.preferred {
+  border-color: var(--accent);
+  box-shadow: 0 10px 30px rgba(242, 87, 45, 0.15);
+}
+.coach-card.highlight {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.photo {
+  position: relative;
+  background: #0a111d;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 228;
+  object-fit: cover;
+  object-position: top;
+}
+.badge-mine {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+h2 {
+  font-size: 17px;
+}
+.spec {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+.body p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.body .next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--text);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.actions .btn {
+  flex: 1;
+  min-width: max-content;
+}
+
+@media (max-width: 600px) {
+  .mine {
+    flex-wrap: wrap;
+  }
+  .mine .btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,225 @@
+<div class="page">
+  <header class="page-head">
+    <span class="eyebrow">Reception desk</span>
+    <h1 class="page-title"><app-letters text="Opening Calendar" /></h1>
+    <p class="page-sub">
+      Public holidays and exceptional closures. Members are notified in the app and by email, and
+      sessions outside the new hours are cancelled automatically.
+    </p>
+  </header>
+
+  <div class="grid">
+    <section>
+      <div class="card regular">
+        <h2 class="card-title"><app-icon name="clock" [size]="18" /> Regular hours</h2>
+        <ul class="list">
+          <li>
+            <span class="grow">Monday – Saturday</span
+            ><b
+              >{{ hourLabel(calendar.weekdayHours().open) }} –
+              {{ hourLabel(calendar.weekdayHours().close) }}</b
+            >
+          </li>
+          <li>
+            <span class="grow">Sunday</span
+            ><b
+              >{{ hourLabel(calendar.sundayHours().open) }} –
+              {{ hourLabel(calendar.sundayHours().close) }}</b
+            >
+          </li>
+          <li>
+            <span class="grow">Public holidays</span
+            ><b
+              >{{ hourLabel(calendar.holidayHours().open) }} –
+              {{ hourLabel(calendar.holidayHours().close) }}</b
+            >
+          </li>
+          <li><span class="grow">Aïd el-Fitr, Aïd el-Idha</span><b class="closed">Closed</b></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="list-head">
+          <h2 class="card-title"><app-icon name="calendar" [size]="18" /> Special days</h2>
+          <label class="past">
+            <input type="checkbox" [checked]="showPast()" (change)="showPast.set(!showPast())" />
+            Show past days
+          </label>
+        </div>
+        <ul class="list days">
+          @for (d of days(); track d.date) {
+            <li [class.is-closed]="d.openHour === null" [class.past]="d.date < today">
+              <span class="date">
+                <b>{{ fromIso(d.date) | date: 'd MMM' }}</b
+                ><small>{{ fromIso(d.date) | date: 'EEE y' }}</small>
+              </span>
+              <span class="grow">
+                <b>{{ d.name }}</b>
+                @if (d.note) {
+                  <small class="muted note">{{ d.note }}</small>
+                }
+              </span>
+              <span class="pill" [class.warn]="d.kind === 'closure'">{{
+                d.kind === 'holiday' ? 'Holiday' : 'Closure'
+              }}</span>
+              <span class="hours" [class.closed]="d.openHour === null">{{ label(d) }}</span>
+              @if (d.date >= today) {
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Edit ' + d.name"
+                  (click)="edit(d)"
+                >
+                  <app-icon name="edit" [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Back to regular hours on ' + d.date"
+                  title="Back to regular hours"
+                  (click)="reset(d)"
+                >
+                  <app-icon name="trash" [size]="16" />
+                </button>
+              }
+            </li>
+          } @empty {
+            <li class="empty">No special day.</li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <aside class="card form-card">
+      <h2 class="card-title">
+        <app-icon name="bell" [size]="18" /> {{ editing() ? 'Edit day' : 'Announce a closure' }}
+      </h2>
+      <form class="form" (ngSubmit)="save()">
+        <div class="seg" role="radiogroup" aria-label="Type">
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="kind() === 'closure'"
+            [class.on]="kind() === 'closure'"
+            (click)="kind.set('closure')"
+          >
+            Closure
+          </button>
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="kind() === 'holiday'"
+            [class.on]="kind() === 'holiday'"
+            (click)="kind.set('holiday')"
+          >
+            Public holiday
+          </button>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="from">From</label>
+            <input
+              id="from"
+              class="input"
+              type="date"
+              name="from"
+              [min]="today"
+              required
+              [(ngModel)]="from"
+            />
+          </div>
+          <div class="field">
+            <label for="to">To (optional)</label>
+            <input
+              id="to"
+              class="input"
+              type="date"
+              name="to"
+              [min]="from || today"
+              [(ngModel)]="to"
+            />
+          </div>
+        </div>
+        <div class="field">
+          <label for="name">Reason</label>
+          <input
+            id="name"
+            class="input"
+            name="name"
+            maxlength="80"
+            required
+            placeholder="e.g. Maintenance, Expansion works, Aïd el-Fitr"
+            [(ngModel)]="name"
+          />
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Hours">
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="closed()"
+            [class.on]="closed()"
+            (click)="closed.set(true)"
+          >
+            Closed all day
+          </button>
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="!closed()"
+            [class.on]="!closed()"
+            (click)="closed.set(false)"
+          >
+            Special hours
+          </button>
+        </div>
+        @if (!closed()) {
+          <div class="form-row">
+            <div class="field">
+              <label for="oh">Opens</label>
+              <select id="oh" class="input" name="oh" [(ngModel)]="openHour">
+                @for (h of hourOptions; track h) {
+                  <option [ngValue]="h">{{ hourLabel(h) }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="ch">Closes</label>
+              <select id="ch" class="input" name="ch" [(ngModel)]="closeHour">
+                @for (h of hourOptions; track h) {
+                  <option [ngValue]="h + 1">{{ hourLabel(h + 1) }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        }
+        <div class="field">
+          <label for="note">Message to members (optional)</label>
+          <textarea
+            id="note"
+            class="input"
+            name="note"
+            rows="3"
+            maxlength="300"
+            placeholder="e.g. We are expanding the weights area. See you soon!"
+            [(ngModel)]="note"
+          ></textarea>
+        </div>
+        <p class="warn-text">
+          <app-icon name="info" [size]="14" /> All members and coaches get a notification. Sessions
+          booked outside these hours are cancelled.
+        </p>
+        <div class="actions">
+          @if (editing()) {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">Cancel</button>
+          }
+          <button class="btn btn-primary btn-sm" type="submit" [disabled]="busy()">
+            @if (busy()) {
+              <app-spinner [size]="14" />
+            }
+            {{ editing() ? 'Save & notify' : 'Announce' }}
+          </button>
+        </div>
+      </form>
+    </aside>
+  </div>
+</div>

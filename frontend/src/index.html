@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gymora</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Gymora, smart gym management: track your stats, book CrossFit, Abs and private coaching sessions, explore 36 exercises and shop supplements."
+    />
+    <meta name="theme-color" content="#050b14" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="images/logo-mark.png" />
+    <!-- Police de la charte graphique (Poppins) : connexion anticipée + display=swap (texte visible pendant le chargement) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    />
+    <!-- Logo de la barre de navigation : téléchargé en priorité (meilleur LCP) -->
+    <link
+      rel="preload"
+      as="image"
+      href="images/logo.webp"
+      media="(min-width: 901px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="images/logo-mark.webp"
+      media="(max-width: 900px)"
+      fetchpriority="high"
+    />
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Gymora needs JavaScript to run. Please enable it in your browser.</noscript>
+  </body>
+</html>

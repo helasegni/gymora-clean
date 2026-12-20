@@ -1,0 +1,188 @@
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 36px;
+}
+.bill {
+  margin: 20px 0 26px;
+}
+.save {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.seg button:not(.on) .save {
+  background: rgba(242, 87, 45, 0.2);
+  color: var(--accent);
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.plan.pop {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 40px rgba(242, 87, 45, 0.18);
+}
+.plan.current:not(.pop) {
+  border-color: var(--success);
+}
+.most {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  padding: 4px 12px;
+}
+.pi {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+.plan h2 {
+  font-size: 20px;
+}
+.tag {
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 32px;
+}
+.price b {
+  font-size: 32px;
+  font-weight: 700;
+}
+.price small {
+  color: var(--muted);
+  margin-left: 4px;
+}
+.note {
+  color: var(--muted);
+  font-size: 11px;
+}
+.plan ul {
+  list-style: none;
+  margin: 8px 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  font-size: 13px;
+}
+.plan li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plan li app-icon {
+  color: var(--accent);
+}
+
+.cancel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--accent);
+}
+.cancel div {
+  color: var(--text);
+}
+.cancel p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+aside {
+  border-left: 1px solid var(--border);
+  padding-left: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+aside h2 {
+  font-size: 17px;
+}
+.why {
+  display: flex;
+  gap: 14px;
+}
+.why > span {
+  color: var(--accent);
+}
+.why p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+@media (max-width: 1100px) {
+  .wrap {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* formule demandée, en attente de paiement à l'accueil */
+.awaiting {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 18px 0 0;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+.awaiting app-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.awaiting div {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.awaiting p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.awaiting p b {
+  color: var(--text);
+}
+.awaiting small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.pay-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.plan.awaiting {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+@media (max-width: 700px) {
+  .awaiting {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

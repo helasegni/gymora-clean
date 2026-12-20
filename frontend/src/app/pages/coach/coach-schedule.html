@@ -1,0 +1,251 @@
+<div class="page">
+  <header class="page-head head">
+    <div>
+      <span class="eyebrow">Coach {{ user.profile().firstName }}</span>
+      <h1 class="page-title"><app-letters text="My Schedule" /></h1>
+      <p class="page-sub">
+        Your private sessions, attendance and time off. Click a free slot to mark yourself
+        unavailable.
+      </p>
+    </div>
+    <div class="nav">
+      <button class="icon" type="button" aria-label="Previous week" (click)="shift(-1)">
+        <app-icon name="chevron-left" [size]="18" />
+      </button>
+      <span class="range" aria-live="polite"
+        >{{ weekStart() | date: 'MMM d' }} – {{ days()[6].date | date: 'MMM d, y' }}</span
+      >
+      <button class="icon" type="button" aria-label="Next week" (click)="shift(1)">
+        <app-icon name="chevron-right" [size]="18" />
+      </button>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="cursor.set(today)">Today</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="card kpi">
+      <span class="ki"><app-icon name="calendar" /></span>
+      <div>
+        <b>{{ sessions().length }}</b
+        ><small>Sessions this week</small>
+      </div>
+    </div>
+    <div class="card kpi">
+      <span class="ki"><app-icon name="clock" /></span>
+      <div>
+        <b>{{ todaySessions().length }}</b
+        ><small>Today</small>
+      </div>
+    </div>
+    <div class="card kpi">
+      <span class="ki"><app-icon name="users" /></span>
+      <div>
+        <b>{{ memberCount() }}</b
+        ><small>Members this week</small>
+      </div>
+    </div>
+    <div class="card kpi">
+      <span class="ki"><app-icon name="check" /></span>
+      <div>
+        <b>{{ attendanceRate() === null ? '–' : attendanceRate() + ' %' }}</b
+        ><small>Attendance this week</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card cal" [attr.aria-busy]="loading()">
+      <div class="wk">
+        <div class="corner"></div>
+        @for (d of days(); track d.iso; let i = $index) {
+          <div class="dh" [class.today]="d.today" [class.shut]="d.hours.closed">
+            <span>{{ dayLabels[i] }}</span
+            ><b>{{ d.date | date: 'd' }}</b>
+            @if (d.hours.kind !== 'regular') {
+              <small class="day-tag" [title]="d.hours.name">{{
+                d.hours.closed ? 'Closed' : calendar.label(d.hours)
+              }}</small>
+            }
+          </div>
+        }
+        @for (h of calendar.hours; track h) {
+          <div class="hr">{{ hourLabel(h) }}</div>
+          @for (d of days(); track d.iso) {
+            @let s = sessionAt(d.iso, h);
+            @let b = blockAt(d.iso, h);
+            @let shut = !s && !b && !calendar.isOpenSlot(d.iso, h);
+            @let past = isPast(d.iso, h);
+            <div class="cell" [class.shut]="shut" [class.past]="past && !s">
+              @if (s) {
+                <button
+                  type="button"
+                  class="sess"
+                  [class.attended]="s.attendance === 'attended'"
+                  [class.noshow]="s.attendance === 'no-show'"
+                  (click)="open.set(s)"
+                >
+                  <b>{{ s.member.name }}</b>
+                  <small>
+                    @if (s.attendance === 'attended') {
+                      ✓ Attended
+                    } @else if (s.attendance === 'no-show') {
+                      ✗ No-show
+                    } @else {
+                      {{ hourLabel(s.hour) }} – {{ hourLabel(s.hour + 1) }}
+                    }
+                  </small>
+                </button>
+              } @else if (b) {
+                <button
+                  type="button"
+                  class="blocked"
+                  [disabled]="past"
+                  [attr.aria-label]="
+                    'Unavailable ' + d.iso + ' ' + hourLabel(h) + ', click to free'
+                  "
+                  (click)="unblock(b)"
+                >
+                  Unavailable
+                </button>
+              } @else if (!shut && !past) {
+                <button
+                  type="button"
+                  class="free"
+                  [attr.aria-label]="'Mark ' + d.iso + ' ' + hourLabel(h) + ' unavailable'"
+                  (click)="block(d.iso, [h])"
+                >
+                  <span>Block</span>
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2 class="card-title"><app-icon name="clock" [size]="18" /> Today</h2>
+        <ul class="list">
+          @for (s of todaySessions(); track s.id) {
+            <li>
+              <span class="time">{{ hourLabel(s.hour) }}</span>
+              <span class="grow">{{ s.member.name }}</span>
+              <button type="button" class="link" (click)="open.set(s)">Open</button>
+            </li>
+          } @empty {
+            <li class="empty">No private session today.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><app-icon name="lock" [size]="18" /> Time off</h2>
+        <form class="form" (ngSubmit)="blockRange()">
+          <div class="field">
+            <label for="off-date">Day</label>
+            <input
+              id="off-date"
+              class="input"
+              type="date"
+              name="offDate"
+              [min]="todayIso"
+              [(ngModel)]="offDate"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="off-from">From</label>
+              <select id="off-from" class="input" name="offFrom" [(ngModel)]="offFrom">
+                @for (h of calendar.hours; track h) {
+                  <option [ngValue]="h">{{ hourLabel(h) }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="off-to">To</label>
+              <select id="off-to" class="input" name="offTo" [(ngModel)]="offTo">
+                @for (h of calendar.hours; track h) {
+                  <option [ngValue]="h + 1">{{ hourLabel(h + 1) }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-outline" type="submit" [disabled]="busy()">
+            Mark unavailable
+          </button>
+          <small class="muted"
+            >Booked sessions are kept: cancel them first if you can't make it.</small
+          >
+        </form>
+      </section>
+    </aside>
+  </div>
+</div>
+
+@if (open(); as s) {
+  <app-modal label="Session details" (closed)="closeModal()">
+    <h2 class="dlg-title">Private session</h2>
+    <p class="sub">{{ start(s) | date: 'EEEE, MMMM d · HH:mm' }} – {{ hourLabel(s.hour + 1) }}</p>
+    <div class="who big">
+      @if (s.member.avatarUrl) {
+        <img class="av" [src]="s.member.avatarUrl" alt="" />
+      } @else {
+        <span class="av">{{ s.member.name.charAt(0) }}</span>
+      }
+      <span
+        ><b>{{ s.member.name }}</b
+        ><small>&#64;{{ s.member.username }}</small></span
+      >
+    </div>
+
+    @if (isPast(s.date, s.hour)) {
+      <p class="label">Attendance</p>
+      <div class="seg" role="radiogroup" aria-label="Attendance">
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="s.attendance === 'attended'"
+          [class.on]="s.attendance === 'attended'"
+          (click)="mark(s, 'attended')"
+        >
+          <app-icon name="check" [size]="14" /> Attended
+        </button>
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="s.attendance === 'no-show'"
+          [class.on]="s.attendance === 'no-show'"
+          (click)="mark(s, 'no-show')"
+        >
+          <app-icon name="x" [size]="14" /> No-show
+        </button>
+      </div>
+    } @else {
+      <form class="form cancel-form" (ngSubmit)="cancel(s)">
+        <div class="field">
+          <label for="reason">Cancel this session (the member is notified)</label>
+          <textarea
+            id="reason"
+            class="input"
+            name="reason"
+            rows="2"
+            maxlength="300"
+            placeholder="Reason (optional), e.g. sick, competition…"
+            [(ngModel)]="reason"
+          ></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closeModal()">Keep</button>
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
+            @if (busy()) {
+              <app-spinner [size]="14" />
+            }
+            Cancel session
+          </button>
+        </div>
+      </form>
+    }
+  </app-modal>
+}

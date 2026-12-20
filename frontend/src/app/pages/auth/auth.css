@@ -1,0 +1,170 @@
+.box {
+  position: relative;
+  isolation: isolate;
+  width: min(420px, 100%);
+  padding: 34px 32px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  display: grid;
+  gap: 16px;
+  animation: box-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+/* bordure en dégradé qui tourne lentement autour du formulaire */
+.box::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 21px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--angle),
+    var(--border) 0deg,
+    var(--accent) 60deg,
+    var(--border) 120deg,
+    var(--border) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin 6s linear infinite;
+}
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spin {
+  to {
+    --angle: 360deg;
+  }
+}
+@keyframes box-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+.box > * {
+  animation: fade-up 0.5s ease-out both;
+}
+.box > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.box > :nth-child(n + 3) {
+  animation-delay: 0.16s;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: -8px;
+}
+form {
+  display: grid;
+  gap: 14px;
+}
+.alt {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.alt a {
+  color: var(--accent);
+  font-weight: 500;
+}
+.forgot {
+  justify-self: end;
+  font-size: 12px;
+  color: var(--accent);
+  margin-top: -6px;
+}
+.seg {
+  width: 100%;
+}
+.seg button {
+  flex: 1;
+  justify-content: center;
+}
+.notice-msg {
+  font-size: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(242, 87, 45, 0.12);
+  border: 1px solid rgba(242, 87, 45, 0.35);
+}
+
+/* vérification en deux étapes */
+.step-ico {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a45, var(--accent-strong));
+  box-shadow: 0 12px 30px rgba(242, 87, 45, 0.4);
+}
+.box .code-input {
+  font-size: 26px;
+  letter-spacing: 0.6em;
+  text-align: center;
+  padding-left: 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 500;
+}
+.link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* grands écrans : carte plus large et champs plus confortables */
+@media (min-width: 1100px) {
+  .box {
+    width: min(520px, 100%);
+    padding: 48px 46px;
+    border-radius: 24px;
+    gap: 20px;
+  }
+  .box::before {
+    border-radius: 25px;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  .sub {
+    font-size: 15px;
+  }
+  form {
+    gap: 18px;
+  }
+  .box :is(label, .forgot, .alt) {
+    font-size: 14px;
+  }
+  .box .input {
+    height: 54px;
+    font-size: 15px;
+    padding: 0 16px;
+    border-radius: 12px;
+  }
+  .box .btn {
+    height: 54px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  .seg button {
+    height: 44px;
+  }
+}

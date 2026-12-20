@@ -1,0 +1,152 @@
+<div class="page">
+  <section class="hero card">
+    <div>
+      <span class="eyebrow">Exercises Library</span>
+      <h1 class="page-title"><app-letters text="Build Your Strength" /></h1>
+      <p class="page-sub">
+        Explore our exercise library and find the perfect movements for your goals.
+      </p>
+    </div>
+    <div class="target">
+      <img class="fig" src="images/exercises/target-muscle.webp" alt="" width="236" height="252" />
+      <div><b>Target muscle</b><small>Select a muscle group to see relevant exercises.</small></div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Muscle groups">
+    @for (m of muscles; track m.id) {
+      <button
+        type="button"
+        role="tab"
+        [class.on]="muscle() === m.id && !query()"
+        [attr.aria-selected]="muscle() === m.id"
+        (click)="pickMuscle(m.id)"
+      >
+        <img class="mi" [src]="m.icon" alt="" width="48" height="48" /><span>{{ m.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="bar">
+    <label class="search"
+      ><app-icon name="search" [size]="16" />
+      <input
+        type="search"
+        placeholder="Search exercises..."
+        aria-label="Search exercises"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </label>
+    <label class="sort"
+      >Sort by
+      <select class="input" [value]="sort()" (change)="onSort($any($event.target).value)">
+        <option value="difficulty-asc">Difficulty (easy → hard)</option>
+        <option value="difficulty-desc">Difficulty (hard → easy)</option>
+        <option value="name">Name</option>
+      </select>
+    </label>
+    <button
+      type="button"
+      class="fav"
+      [class.on]="onlyFav()"
+      [attr.aria-pressed]="onlyFav()"
+      (click)="onlyFav.set(!onlyFav())"
+    >
+      <app-icon name="heart" [size]="16" /> My Favorites
+    </button>
+  </div>
+
+  <p class="count">
+    {{ query() ? 'Search results' : muscleLabel() }} · {{ list().length }} exercise{{
+      list().length === 1 ? '' : 's'
+    }}
+  </p>
+
+  <div class="grid">
+    @for (e of list(); track e.id) {
+      <article class="ex">
+        <div class="pic">
+          @if (pic(e); as src) {
+            <img
+              [src]="src"
+              [alt]="e.name"
+              loading="lazy"
+              decoding="async"
+              width="400"
+              height="260"
+            />
+          } @else {
+            <app-icon name="dumbbell" [size]="54" />
+          }
+        </div>
+        <button
+          type="button"
+          class="heart"
+          [class.on]="svc.isFavorite(e.id)"
+          [attr.aria-label]="'Favorite ' + e.name"
+          (click)="$event.stopPropagation(); svc.toggleFavorite(e.id)"
+        >
+          <app-icon name="heart" [size]="18" />
+        </button>
+        <div class="meta">
+          <button type="button" class="open" (click)="selected.set(e)">{{ e.name }}</button>
+          <div>
+            <span class="muscle"
+              ><app-icon name="dumbbell" [size]="12" /> {{ label(e.muscle) }}</span
+            >
+            <span class="level level-{{ e.difficulty }}">{{
+              e.difficulty === 'easy' ? 'Easy' : e.difficulty === 'medium' ? 'Medium' : 'Hard'
+            }}</span>
+          </div>
+        </div>
+      </article>
+    } @empty {
+      @if (onlyFav()) {
+        <app-empty-state
+          icon="heart"
+          title="No favorites yet"
+          text="Tap the heart on an exercise to save it here."
+        />
+      } @else {
+        <app-empty-state
+          icon="search"
+          title="No exercise found"
+          text="Try another keyword or muscle group."
+        >
+          <button type="button" class="btn btn-ghost btn-sm" (click)="query.set('')">
+            Clear search
+          </button>
+        </app-empty-state>
+      }
+    }
+  </div>
+
+  <!-- Exercise Details -->
+  @if (selected(); as e) {
+    <app-modal [label]="e.name" (closed)="selected.set(null)">
+      @if (pic(e); as src) {
+        <div class="shot"><img [src]="src" [alt]="e.name + ', start and end positions'" /></div>
+      }
+      <span class="eyebrow">{{ label(e.muscle) }}</span>
+      <h2 class="mt">{{ e.name }}</h2>
+      <p class="meta2">
+        <span class="level level-{{ e.difficulty }}">{{ e.difficulty }}</span> · Equipment:
+        {{ e.equipment }}
+      </p>
+      <ul class="tips">
+        <li>Warm up with 5–10 minutes of light cardio and a lighter first set.</li>
+        <li>Keep a controlled tempo and a stable, neutral spine throughout the movement.</li>
+        <li>
+          Breathe out on the effort and choose a load that lets you finish every rep with good form.
+        </li>
+      </ul>
+      <div class="actions">
+        <button class="btn btn-outline" type="button" (click)="svc.toggleFavorite(e.id)">
+          <app-icon name="heart" [size]="16" />
+          {{ svc.isFavorite(e.id) ? 'Remove from favorites' : 'Add to favorites' }}
+        </button>
+      </div>
+    </app-modal>
+  }
+</div>

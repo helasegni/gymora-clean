@@ -1,0 +1,228 @@
+<div class="page">
+  <header class="page-head head">
+    <div>
+      <span class="role-badge"
+        ><app-icon name="shield" [size]="14" /> Logged in as receptionist</span
+      >
+      <h1 class="page-title"><app-letters text="Reception Desk" /></h1>
+      <p class="page-sub">{{ today | date: 'EEEE, MMMM d' }} · {{ calendar.status().text }}</p>
+    </div>
+    <button class="btn btn-primary" type="button" (click)="openAnnounce()">
+      <app-icon name="mail" [size]="16" /> Email members
+    </button>
+  </header>
+
+  @if (data(); as d) {
+    <div class="kpis">
+      <a class="card kpi" routerLink="/reception/members" [queryParams]="{ filter: 'pending' }">
+        <span class="ki"><app-icon name="card" /></span>
+        <div>
+          <b>{{ d.pending.length }}</b
+          ><small>Payments awaited</small>
+        </div>
+      </a>
+      <a class="card kpi" routerLink="/reception/orders">
+        <span class="ki"><app-icon name="bag" /></span>
+        <div>
+          <b>{{ d.ordersReady.length }}</b
+          ><small>Orders ready · {{ d.ordersPreparing }} preparing</small>
+        </div>
+      </a>
+      <a class="card kpi" routerLink="/reception/messages">
+        <span class="ki"><app-icon name="mail" /></span>
+        <div>
+          <b>{{ d.openMessages }}</b
+          ><small>Open messages</small>
+        </div>
+      </a>
+      <a class="card kpi" routerLink="/reception/members">
+        <span class="ki"><app-icon name="users" /></span>
+        <div>
+          <b>{{ d.activeMembers }}/{{ d.members }}</b
+          ><small>Active members</small>
+        </div>
+      </a>
+      <div class="card kpi">
+        <span class="ki"><app-icon name="calendar" /></span>
+        <div>
+          <b>{{ d.todaySessions }}</b
+          ><small>Sessions booked today</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <section class="card">
+        <h2 class="card-title"><app-icon name="card" [size]="18" /> Awaiting payment</h2>
+        <ul class="list">
+          @for (m of d.pending; track m.id) {
+            <li>
+              <div class="who grow">
+                <span class="av">{{ m.name.charAt(0) }}</span>
+                <span
+                  ><b>{{ m.name }}</b
+                  ><small
+                    >{{ m.subscription!.pending!.planId | titlecase }} ·
+                    {{ m.subscription!.pending!.billing }}</small
+                  ></span
+                >
+              </div>
+              <b>{{ m.subscription!.pending!.amountDue }} DT</b>
+            </li>
+          } @empty {
+            <li class="empty">No plan waiting for payment.</li>
+          }
+        </ul>
+        @if (d.pending.length) {
+          <a class="link more" routerLink="/reception/members" [queryParams]="{ filter: 'pending' }"
+            >Record payments →</a
+          >
+        }
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><app-icon name="bag" [size]="18" /> Ready for pickup</h2>
+        <ul class="list">
+          @for (o of d.ordersReady.slice(0, 6); track o.id) {
+            <li>
+              <b class="code">{{ o.pickupCode }}</b>
+              <span class="grow">{{ o.member.name }}</span>
+              <b>{{ o.total }} DT</b>
+            </li>
+          } @empty {
+            <li class="empty">No order waiting at the desk.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><app-icon name="gift" [size]="18" /> Birthday gifts</h2>
+        <ul class="list">
+          @for (g of d.birthdayRewards; track g.code) {
+            <li>
+              <b class="code">{{ g.code }}</b>
+              <span class="grow"
+                >{{ g.member.name }}
+                <small class="muted">· until {{ g.expiresAt | date: 'EEE HH:mm' }}</small></span
+              >
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                [disabled]="redeeming() === g.code"
+                (click)="redeem(g.code)"
+              >
+                Hand over
+              </button>
+            </li>
+          } @empty {
+            <li class="empty">
+              No protein bar to hand over. Members with an active plan claim one on their birthday
+              (valid 48 h).
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><app-icon name="clock" [size]="18" /> Expiring within 7 days</h2>
+        <ul class="list">
+          @for (m of d.expiring.slice(0, 6); track m.id) {
+            <li>
+              <span class="grow">{{ m.name }}</span>
+              <span
+                class="pill"
+                [class.bad]="m.subscription!.expired"
+                [class.warn]="!m.subscription!.expired"
+              >
+                {{
+                  m.subscription!.expired
+                    ? 'Expired'
+                    : (m.subscription!.nextBilling | date: 'MMM d')
+                }}
+              </span>
+            </li>
+          } @empty {
+            <li class="empty">No subscription about to expire.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><app-icon name="calendar" [size]="18" /> Coming up</h2>
+        <ul class="list">
+          @for (g of d.upcomingDays.slice(0, 6); track g.date) {
+            <li>
+              <span class="grow"
+                ><b>{{ fromIso(g.date) | date: 'EEE d MMM' }}</b> · {{ g.name }}</span
+              >
+              <span class="pill" [class.bad]="g.openHour === null">{{ label(g) }}</span>
+            </li>
+          } @empty {
+            <li class="empty">No holiday or closure in the next 45 days.</li>
+          }
+        </ul>
+        <a class="link more" routerLink="/reception/calendar">Manage the calendar →</a>
+      </section>
+    </div>
+  } @else {
+    <div class="kpis">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="card kpi"><app-skeleton height="40px" /></div>
+      }
+    </div>
+  }
+</div>
+
+<!-- ===== annonce à tous les adhérents ===== -->
+@if (announcing()) {
+  <app-modal label="Email all members" (closed)="announcing.set(false)">
+    <h2 class="dlg-title">Email all members</h2>
+    <p class="sub">
+      Events, schedule changes, news… Every member receives it by email and in their notifications.
+      To close the gym or change its hours, use the
+      <a class="link" routerLink="/reception/calendar" (click)="announcing.set(false)"
+        >opening calendar</a
+      >: booked sessions are then cancelled automatically.
+    </p>
+    <form class="form" (ngSubmit)="announce()">
+      <div class="field">
+        <label for="an-subject">Subject</label>
+        <input
+          id="an-subject"
+          class="input"
+          name="subject"
+          maxlength="120"
+          placeholder="e.g. Summer CrossFit challenge on Saturday"
+          [(ngModel)]="subject"
+        />
+      </div>
+      <div class="field">
+        <label for="an-message">Message</label>
+        <textarea
+          id="an-message"
+          class="input"
+          name="message"
+          rows="6"
+          maxlength="2000"
+          placeholder="Write your announcement…"
+          [(ngModel)]="message"
+        ></textarea>
+      </div>
+      @if (announceError()) {
+        <span class="error">{{ announceError() }}</span>
+      }
+      <div class="actions">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="announcing.set(false)">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="sending()">
+          @if (sending()) {
+            <app-spinner [size]="14" /> Sending…
+          } @else {
+            <app-icon name="mail" [size]="14" /> Send to all members
+          }
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

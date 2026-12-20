@@ -1,0 +1,108 @@
+@if (challenge(); as c) {
+  <!-- Étape 2 : vérification en deux étapes (code reçu par e-mail) -->
+  <div class="box">
+    <span class="step-ico" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="26"
+        height="26"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    </span>
+    <h1>Check your inbox</h1>
+    <p class="sub">
+      Two-factor authentication is on. We sent a 6-digit code to <b>{{ c.email }}</b
+      >.
+    </p>
+    <form (submit)="$event.preventDefault(); verify(codeEl.value)">
+      <div class="field">
+        <label for="code">Verification code</label>
+        <input
+          #codeEl
+          id="code"
+          class="input code-input"
+          name="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          placeholder="••••••"
+          required
+          (input)="autoSubmit(codeEl.value)"
+        />
+      </div>
+      @if (error()) {
+        <span class="error" role="alert">{{ error() }}</span>
+      }
+      @if (info()) {
+        <p class="notice-msg" role="status">{{ info() }}</p>
+      }
+      <button class="btn btn-primary btn-block" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <app-spinner [size]="14" /> Verifying…
+        } @else {
+          Verify &amp; log in
+        }
+      </button>
+    </form>
+    <p class="alt">
+      Didn't get it?
+      <button type="button" class="link-btn" [disabled]="loading()" (click)="resend()">
+        Send a new code</button
+      >·
+      <button type="button" class="link-btn" (click)="back()">Use another account</button>
+    </p>
+  </div>
+} @else {
+  <div class="box">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to continue your training.</p>
+    @if (auth.notice(); as n) {
+      <p class="notice-msg" role="status">{{ n }}</p>
+    }
+    <form (submit)="$event.preventDefault(); submit(emailEl.value, pwEl.value)">
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          #emailEl
+          id="email"
+          class="input"
+          type="email"
+          name="email"
+          autocomplete="email"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input
+          #pwEl
+          id="pw"
+          class="input"
+          type="password"
+          name="pw"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <a class="forgot" routerLink="/forgot-password">Forgot password?</a>
+      @if (error()) {
+        <span class="error">{{ error() }}</span>
+      }
+      <button class="btn btn-primary btn-block" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <app-spinner [size]="14" /> Logging in…
+        } @else {
+          Log in
+        }
+      </button>
+    </form>
+    <p class="alt">New to Gymora? <a routerLink="/sign-up">Create an account</a></p>
+  </div>
+}

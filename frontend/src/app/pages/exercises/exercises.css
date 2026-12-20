@@ -1,0 +1,316 @@
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  background: linear-gradient(120deg, rgba(242, 87, 45, 0.18), transparent 55%), var(--card);
+}
+.fig {
+  height: 84px;
+  width: auto;
+  border-radius: 10px;
+}
+.target {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--accent);
+  padding-left: 22px;
+  border-left: 1px solid var(--border);
+}
+.target div {
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+.target small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(76px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.tabs button:hover {
+  border-color: var(--accent);
+}
+.tabs .mi {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: block;
+  opacity: 0.85;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.tabs button:hover .mi,
+.tabs button.on .mi {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.tabs button.on {
+  border-color: var(--accent);
+  background: rgba(242, 87, 45, 0.14);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+}
+.search:focus-within {
+  border-color: var(--accent);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.sort .input {
+  width: 210px;
+  height: 38px;
+}
+.fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+}
+.fav.on,
+.fav:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.count {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+.ex {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+  outline: 0;
+}
+.ex:hover,
+.ex:focus-within {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+/* le nom de l'exercice est un bouton dont la zone cliquable couvre toute la carte */
+.open {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+  text-align: left;
+}
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.open:focus-visible {
+  outline: 0;
+}
+.open:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pic {
+  aspect-ratio: 16 / 10;
+  padding: 10px 8px 4px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: rgba(242, 87, 45, 0.55);
+  background: radial-gradient(circle at 50% 45%, rgba(242, 87, 45, 0.2), transparent 70%), #0a111d;
+}
+.pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s;
+}
+.ex:hover .pic img {
+  transform: scale(1.04);
+}
+/* Bords adoucis : les illustrations à fond sombre se fondent dans la carte */
+.pic img,
+.shot img {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+.heart {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(5, 11, 20, 0.7);
+  color: var(--muted);
+}
+.heart:hover {
+  color: var(--accent);
+}
+.heart.on {
+  color: var(--accent);
+}
+.heart.on :host svg {
+  fill: currentColor;
+}
+.heart.on app-icon {
+  filter: drop-shadow(0 0 4px rgba(242, 87, 45, 0.6));
+}
+.meta {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.meta > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.muscle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.empty {
+  color: var(--muted);
+  grid-column: 1 / -1;
+  padding: 30px 0;
+  text-align: center;
+}
+
+.shot {
+  margin: 4px 0 16px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, rgba(242, 87, 45, 0.2), transparent 70%), #0a111d;
+}
+.shot img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  display: block;
+}
+.mt {
+  margin: 4px 0 10px;
+  font-size: 24px;
+}
+.meta2 {
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.tips {
+  margin: 16px 0 20px;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .target {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .sort {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,313 @@
+<div class="page">
+  <header class="page-head head">
+    <div>
+      <span class="eyebrow">Reception desk</span>
+      <h1 class="page-title"><app-letters text="Members &amp; Subscriptions" /></h1>
+      <p class="page-sub">
+        Record payments made at the desk: a plan chosen online is only activated once paid.
+      </p>
+    </div>
+    <button class="btn btn-primary" type="button" (click)="openNew()">
+      <app-icon name="plus" [size]="16" /> New member
+    </button>
+  </header>
+
+  <div class="toolbar">
+    <input
+      class="input"
+      type="search"
+      placeholder="Search name, email or phone…"
+      aria-label="Search members"
+      (input)="query.set($any($event.target).value)"
+    />
+    <div class="seg" role="radiogroup" aria-label="Filter members">
+      @for (f of filters; track f.id) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="view() === f.id"
+          [class.on]="view() === f.id"
+          (click)="view.set(f.id)"
+        >
+          {{ f.label }} <span class="count">{{ counts()[f.id] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton height="18px" /><br /><app-skeleton height="18px" /></div>
+  } @else {
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Phone</th>
+            <th>Plan</th>
+            <th>Valid until</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of filtered(); track m.id) {
+            <tr class="clickable" tabindex="0" (click)="open(m)" (keydown.enter)="open(m)">
+              <td>
+                <div class="who">
+                  @if (m.avatarUrl) {
+                    <img class="av" [src]="m.avatarUrl" alt="" />
+                  } @else {
+                    <span class="av">{{ m.name.charAt(0) }}</span>
+                  }
+                  <span
+                    ><b>{{ m.name }}</b
+                    ><small>{{ m.email }}</small></span
+                  >
+                </div>
+              </td>
+              <td class="muted">{{ m.phone || '–' }}</td>
+              <td>
+                {{ planName(m.subscription?.planId) }}
+                <small class="muted">· {{ m.subscription?.billing }}</small>
+              </td>
+              <td>{{ m.subscription?.nextBilling | date: 'MMM d, y' }}</td>
+              <td>
+                @if (m.subscription?.pending; as p) {
+                  <span class="pill warn"
+                    ><app-icon name="clock" [size]="12" /> {{ planName(p.planId) }} ·
+                    {{ p.amountDue }} DT due</span
+                  >
+                } @else if (m.subscription?.expired) {
+                  <span class="pill bad">Expired</span>
+                } @else if (isExpiring(m)) {
+                  <span class="pill warn">Expires soon</span>
+                } @else {
+                  <span class="pill ok">Active</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">No member matches.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- ===== fiche adhérent : paiement / renouvellement ===== -->
+@if (selected(); as m) {
+  <app-modal [label]="'Subscription of ' + m.name" (closed)="selected.set(null)">
+    <h2 class="dlg-title">{{ m.name }}</h2>
+    <p class="sub">
+      {{ m.email }}{{ m.phone ? ' · ' + m.phone : '' }} · member since
+      {{ m.createdAt | date: 'MMM y' }}
+    </p>
+
+    @if (m.subscription; as s) {
+      <div class="current">
+        <span class="label">Current plan</span>
+        <b>{{ planName(s.planId) }} · {{ s.billing }}</b>
+        <span [class.bad-text]="s.expired"
+          >{{ s.expired ? 'Expired on' : 'Valid until' }}
+          {{ s.nextBilling | date: 'MMM d, y' }}</span
+        >
+      </div>
+
+      @if (s.pending; as p) {
+        <div class="pending">
+          <app-icon name="clock" [size]="20" />
+          <div>
+            <b>Requested online: {{ planName(p.planId) }} ({{ p.billing }})</b>
+            <small>Since {{ p.since | date: 'MMM d, HH:mm' }} · {{ p.amountDue }} DT due</small>
+          </div>
+        </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="busy()"
+            (click)="reject(m)"
+          >
+            Reject request
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            [disabled]="busy()"
+            (click)="pay(m, p.planId, p.billing)"
+          >
+            @if (busy()) {
+              <app-spinner [size]="14" />
+            }
+            Payment received · {{ p.amountDue }} DT
+          </button>
+        </div>
+        <hr />
+      }
+    }
+
+    <form class="form" (ngSubmit)="pay(m, payPlan(), payBilling())">
+      <span class="label">Record a payment (renewal or plan change)</span>
+      <div class="form-row">
+        <select
+          class="input"
+          name="plan"
+          aria-label="Plan"
+          [ngModel]="payPlan()"
+          (ngModelChange)="payPlan.set($event)"
+        >
+          @for (p of subs.plans(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+        <select
+          class="input"
+          name="billing"
+          aria-label="Billing"
+          [ngModel]="payBilling()"
+          (ngModelChange)="payBilling.set($event)"
+        >
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+      <div class="actions">
+        <span class="due"
+          >Amount: <b>{{ due() }} DT</b></span
+        >
+        <button type="submit" class="btn btn-outline btn-sm" [disabled]="busy()">
+          Payment received
+        </button>
+      </div>
+    </form>
+
+    <hr />
+    @if (!confirmDelete()) {
+      <button type="button" class="btn btn-ghost btn-sm danger" (click)="confirmDelete.set(true)">
+        <app-icon name="trash" [size]="14" /> Delete this account
+      </button>
+    } @else {
+      <div class="danger-box" role="alert">
+        <app-icon name="alert" [size]="20" />
+        <div>
+          <b>Delete {{ m.name }}'s account?</b>
+          <small
+            >Their profile, subscription, bookings, orders and messages are removed for good. This
+            cannot be undone.</small
+          >
+        </div>
+      </div>
+      <div class="actions">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="busy()"
+          (click)="confirmDelete.set(false)"
+        >
+          Keep account
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm btn-danger"
+          [disabled]="busy()"
+          (click)="remove(m)"
+        >
+          @if (busy()) {
+            <app-spinner [size]="14" />
+          }
+          Delete permanently
+        </button>
+      </div>
+    }
+  </app-modal>
+}
+
+<!-- ===== inscription au comptoir ===== -->
+@if (creating()) {
+  <app-modal label="New member" (closed)="closeNew()">
+    @if (created(); as c) {
+      <h2 class="dlg-title">Member registered</h2>
+      <p class="sub">
+        {{ c.member.name }} can log in with <b>{{ c.member.email }}</b> and this temporary password.
+        Ask them to change it in Settings.
+      </p>
+      <p class="temp">{{ c.tempPassword }}</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-sm" (click)="closeNew()">Done</button>
+      </div>
+    } @else {
+      <h2 class="dlg-title">New member</h2>
+      <p class="sub">The first payment is taken at the desk: the plan starts today.</p>
+      <form class="form" (ngSubmit)="register()">
+        <div class="form-row">
+          <div class="field">
+            <label for="fn">First name</label>
+            <input id="fn" class="input" name="fn" required [(ngModel)]="draft.firstName" />
+          </div>
+          <div class="field">
+            <label for="ln">Last name</label>
+            <input id="ln" class="input" name="ln" [(ngModel)]="draft.lastName" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="em">Email</label>
+            <input
+              id="em"
+              class="input"
+              type="email"
+              name="em"
+              required
+              [(ngModel)]="draft.email"
+            />
+          </div>
+          <div class="field">
+            <label for="ph">Phone</label>
+            <input id="ph" class="input" type="tel" name="ph" [(ngModel)]="draft.phone" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="gd">Gender</label>
+            <select id="gd" class="input" name="gd" [(ngModel)]="draft.gender">
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pl">Plan</label>
+            <select id="pl" class="input" name="pl" [(ngModel)]="draft.planId">
+              @for (p of subs.plans(); track p.id) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bl">Billing</label>
+          <select id="bl" class="input" name="bl" [(ngModel)]="draft.billing">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+        @if (formError()) {
+          <span class="error" role="alert">{{ formError() }}</span>
+        }
+        <div class="actions">
+          <span class="due"
+            >Amount: <b>{{ draftDue() }} DT</b></span
+          >
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">
+            @if (busy()) {
+              <app-spinner [size]="14" />
+            }
+            Register &amp; take payment
+          </button>
+        </div>
+      </form>
+    }
+  </app-modal>
+}

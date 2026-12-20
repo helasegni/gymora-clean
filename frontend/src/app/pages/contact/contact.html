@@ -1,0 +1,141 @@
+<div class="page">
+  <header class="page-head">
+    <span class="eyebrow">Reception desk</span>
+    <h1 class="page-title"><app-letters text="We're here to help" /></h1>
+    <p class="page-sub">
+      A question, feedback, or something wrong at the gym (broken equipment, cleanliness…)? Message
+      the reception desk: replies appear here, usually within 24 hours.
+    </p>
+  </header>
+
+  <div class="grid">
+    <!-- ===== formulaire ===== -->
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title" class="card-title"><app-icon name="mail" [size]="18" /> New message</h2>
+      <form novalidate (ngSubmit)="send()">
+        <div class="field">
+          <label for="from">From</label>
+          <input id="from" class="input" [value]="user.profile().email" disabled />
+        </div>
+        <div class="field">
+          <label for="topic">Topic</label>
+          <select
+            id="topic"
+            class="input"
+            name="topic"
+            [ngModel]="topic()"
+            (ngModelChange)="topic.set($event)"
+          >
+            @for (t of topics; track t.id) {
+              <option [value]="t.id">{{ t.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input
+            id="subject"
+            class="input"
+            name="subject"
+            maxlength="120"
+            autocomplete="off"
+            [ngModel]="subject()"
+            (ngModelChange)="subject.set($event)"
+            [attr.aria-invalid]="submitted() && !!subjectError()"
+            aria-describedby="subject-err"
+          />
+          @if (submitted() && subjectError()) {
+            <span id="subject-err" class="error">{{ subjectError() }}</span>
+          }
+        </div>
+        <div class="field">
+          <label for="body">Message</label>
+          <textarea
+            id="body"
+            class="input area"
+            name="body"
+            rows="6"
+            maxlength="2000"
+            [ngModel]="body()"
+            (ngModelChange)="body.set($event)"
+            [attr.aria-invalid]="submitted() && !!bodyError()"
+            aria-describedby="body-err body-count"
+          ></textarea>
+          <div class="under">
+            @if (submitted() && bodyError()) {
+              <span id="body-err" class="error">{{ bodyError() }}</span>
+            }
+            <small id="body-count" class="count">{{ body().length }} / 2000</small>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="sending()">
+          @if (sending()) {
+            <app-spinner [size]="14" /> Sending…
+          } @else {
+            <app-icon name="arrow-right" [size]="16" /> Send message
+          }
+        </button>
+      </form>
+    </section>
+
+    <!-- ===== coordonnées + historique ===== -->
+    <aside class="side">
+      <div class="card channels">
+        @for (c of channels; track c.title) {
+          <div class="ch">
+            <span class="ci"><app-icon [name]="c.icon" [size]="18" /></span
+            ><span
+              ><b>{{ c.title }}</b
+              ><small>{{ c.text }}</small></span
+            >
+          </div>
+        }
+      </div>
+
+      <section class="card" aria-labelledby="hist-title" [attr.aria-busy]="svc.loading()">
+        <h2 id="hist-title" class="card-title">
+          <app-icon name="chart" [size]="18" /> Your messages
+        </h2>
+        @if (svc.loading()) {
+          @for (i of [1, 2, 3]; track i) {
+            <div class="msg">
+              <app-skeleton width="60%" height="14px" /><app-skeleton
+                width="90%"
+                height="11px"
+              /><app-skeleton width="35%" height="10px" />
+            </div>
+          }
+        } @else if (loadError()) {
+          <p class="error" role="alert">{{ loadError() }}</p>
+        } @else {
+          @for (m of svc.messages(); track m.id) {
+            <article class="msg">
+              <div class="top">
+                <b>{{ m.subject }}</b
+                ><span class="st" [class.ok]="m.status === 'answered'">{{
+                  m.status === 'answered' ? 'Answered' : 'Open'
+                }}</span>
+              </div>
+              <p>{{ m.body }}</p>
+              <small
+                >{{ topicLabel(m.topic) }} · {{ m.createdAt | date: 'MMM d, y · HH:mm' }}</small
+              >
+              @if (m.reply) {
+                <div class="reply">
+                  <b>Reception · {{ m.repliedAt | date: 'MMM d, HH:mm' }}</b>
+                  <p>{{ m.reply }}</p>
+                </div>
+              }
+            </article>
+          } @empty {
+            <app-empty-state
+              icon="mail"
+              title="No messages yet"
+              text="Messages you send to the team will appear here."
+            />
+          }
+        }
+      </section>
+    </aside>
+  </div>
+</div>

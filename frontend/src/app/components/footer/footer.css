@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 18px 28px;
+  background: rgba(5, 11, 20, 0.82);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+.brand-logo {
+  height: 26px;
+  width: auto;
+  display: block;
+}
+.links {
+  display: flex;
+  gap: 24px;
+}
+.links a:hover,
+.social a:hover {
+  color: var(--accent);
+}
+.social {
+  display: flex;
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .links {
+    margin-left: 0;
+  }
+}
+
+.open-hours {
+  margin: 0 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}

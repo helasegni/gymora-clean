@@ -1,0 +1,93 @@
+<div class="page">
+  <header class="page-head">
+    <span class="eyebrow">Reception desk</span>
+    <h1 class="page-title"><app-letters text="Member Messages" /></h1>
+    <p class="page-sub">Answer questions sent from the Contact page. Members are notified.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="radiogroup" aria-label="Message status">
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="onlyOpen()"
+        [class.on]="onlyOpen()"
+        (click)="onlyOpen.set(true)"
+      >
+        Open <span class="count">{{ openCount() }}</span>
+      </button>
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="!onlyOpen()"
+        [class.on]="!onlyOpen()"
+        (click)="onlyOpen.set(false)"
+      >
+        All <span class="count">{{ messages().length }}</span>
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card"><app-skeleton height="18px" /><br /><app-skeleton height="18px" /></div>
+  } @else {
+    <div class="msgs">
+      @for (m of visible(); track m.id) {
+        <article class="card msg" [class.answered]="m.status === 'answered'">
+          <header>
+            <div class="who">
+              @if (m.member.avatarUrl) {
+                <img class="av" [src]="m.member.avatarUrl" alt="" />
+              } @else {
+                <span class="av">{{ m.member.name.charAt(0) }}</span>
+              }
+              <span
+                ><b>{{ m.member.name }}</b
+                ><small>{{ m.member.email }}</small></span
+              >
+            </div>
+            <span class="pill">{{ topic(m.topic) }}</span>
+            <small class="muted">{{ m.createdAt | date: 'MMM d, HH:mm' }}</small>
+          </header>
+          <h2>{{ m.subject }}</h2>
+          <p>{{ m.body }}</p>
+          @if (m.reply) {
+            <div class="reply">
+              <b>Your reply · {{ m.repliedAt | date: 'MMM d, HH:mm' }}</b>
+              <p>{{ m.reply }}</p>
+            </div>
+          } @else {
+            <form class="form" (ngSubmit)="send(m)">
+              <textarea
+                class="input"
+                rows="3"
+                maxlength="2000"
+                [name]="'r' + m.id"
+                [attr.aria-label]="'Reply to ' + m.member.name"
+                placeholder="Write a reply…"
+                [ngModel]="drafts()[m.id] ?? ''"
+                (ngModelChange)="setDraft(m.id, $event)"
+              ></textarea>
+              <div class="actions">
+                <button
+                  class="btn btn-primary btn-sm"
+                  type="submit"
+                  [disabled]="busy() === m.id || (drafts()[m.id] ?? '').trim().length < 2"
+                >
+                  @if (busy() === m.id) {
+                    <app-spinner [size]="14" />
+                  } @else {
+                    <app-icon name="arrow-right" [size]="14" />
+                  }
+                  Send reply
+                </button>
+              </div>
+            </form>
+          }
+        </article>
+      } @empty {
+        <app-empty-state icon="mail" title="Inbox zero" text="No message waiting for an answer." />
+      }
+    </div>
+  }
+</div>

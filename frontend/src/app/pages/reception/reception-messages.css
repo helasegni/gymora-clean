@@ -1,0 +1,48 @@
+.count {
+  opacity: 0.7;
+  font-size: 10px;
+}
+.msgs {
+  display: grid;
+  gap: 14px;
+  max-width: 860px;
+}
+.msg {
+  display: grid;
+  gap: 10px;
+  border-left: 3px solid var(--accent);
+}
+.msg.answered {
+  border-left-color: var(--success);
+}
+.msg header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.msg header .who {
+  flex: 1;
+}
+.msg h2 {
+  font-size: 15px;
+}
+.msg > p {
+  color: var(--muted);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.reply {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(25, 166, 118, 0.08);
+  display: grid;
+  gap: 4px;
+}
+.reply b {
+  color: var(--success);
+  font-size: 11px;
+}
+.form {
+  gap: 8px;
+}

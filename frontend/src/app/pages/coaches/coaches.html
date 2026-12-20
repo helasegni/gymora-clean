@@ -1,0 +1,79 @@
+<div class="page">
+  <header class="page-head">
+    <span class="eyebrow">Coaches</span>
+    <h1 class="page-title"><app-letters text="Choose your coach" /></h1>
+    <p class="page-sub">
+      Pick your preferred coach, then book 1-on-1 private sessions with any coach of the team.
+    </p>
+  </header>
+
+  @if (preferred(); as p) {
+    <section class="mine card" aria-label="Your coach">
+      <img [src]="p.photo" alt="" width="200" height="228" />
+      <div>
+        <span class="eyebrow">Your coach</span>
+        <b>Coach {{ p.name }}</b>
+        <small>{{ p.specialty }} · pre-selected when you book a Private Coach session</small>
+      </div>
+      <a class="btn btn-primary" routerLink="/my-plan" [queryParams]="{ coach: p.id }">
+        <app-icon name="calendar" [size]="16" /> Book with {{ p.name }}
+      </a>
+    </section>
+  } @else {
+    <p class="hint">
+      <app-icon name="info" [size]="16" /> You don't have a preferred coach yet. Choose one below:
+      they will be pre-selected for your private sessions.
+    </p>
+  }
+
+  <div class="coach-grid">
+    @for (c of team(); track c.id) {
+      <article
+        class="coach-card"
+        [id]="'coach-' + c.id"
+        [class.preferred]="isPreferred(c)"
+        [class.highlight]="coach() === c.id"
+      >
+        <div class="photo">
+          <img [src]="c.photo" alt="" width="200" height="228" decoding="async" />
+          @if (isPreferred(c)) {
+            <span class="badge-mine"><app-icon name="star" [size]="12" /> Your coach</span>
+          }
+        </div>
+        <div class="body">
+          <h2>Coach {{ c.name }}</h2>
+          <span class="spec">{{ c.specialty }}</span>
+          <p>{{ c.bio }}</p>
+          <p class="next">
+            <app-icon name="clock" [size]="14" />
+            @if (nextWith(c); as s) {
+              Next session: {{ start(s) | date: 'EEE MMM d · HH:mm' }}
+            } @else {
+              No session booked yet
+            }
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary btn-sm" routerLink="/my-plan" [queryParams]="{ coach: c.id }">
+              <app-icon name="calendar" [size]="14" /> Book a session
+            </a>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [attr.aria-pressed]="isPreferred(c)"
+              [disabled]="saving() !== null"
+              (click)="togglePreferred(c)"
+            >
+              @if (saving() === c.id) {
+                <app-spinner [size]="12" />
+              } @else if (isPreferred(c)) {
+                <app-icon name="check" [size]="14" />
+              }
+              {{ isPreferred(c) ? 'My coach' : 'Set as my coach' }}
+              <span class="sr-only">: Coach {{ c.name }}</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</div>

@@ -1,0 +1,236 @@
+<div class="page">
+  <header class="page-head head">
+    <div>
+      <span class="eyebrow">Your plan</span>
+      <h1 class="page-title"><app-letters text="Weekly Schedule" /></h1>
+      <p class="page-sub">Book your sessions, stay consistent and make progress every week.</p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Calendar view">
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="view() === 'week'"
+          [class.on]="view() === 'week'"
+          (click)="view.set('week')"
+        >
+          Week
+        </button>
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="view() === 'month'"
+          [class.on]="view() === 'month'"
+          (click)="view.set('month')"
+        >
+          Month
+        </button>
+      </div>
+      <div class="nav">
+        <button class="icon" type="button" aria-label="Previous" (click)="shift(-1)">
+          <app-icon name="chevron-left" [size]="18" />
+        </button>
+        <span class="range" aria-live="polite">
+          @if (view() === 'week') {
+            {{ weekStart() | date: 'MMM d' }} – {{ days()[6].date | date: 'MMM d, y' }}
+          } @else {
+            {{ cursor() | date: 'MMMM y' }}
+          }
+        </span>
+        <button class="icon" type="button" aria-label="Next" (click)="shift(1)">
+          <app-icon name="chevron-right" [size]="18" />
+        </button>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="today()">Today</button>
+      </div>
+    </div>
+  </header>
+
+  @if (message(); as m) {
+    <p class="notice" role="status" [class.err]="!m.ok">{{ m.text }}</p>
+  } @else if (booking() === 'private-coach') {
+    <p class="notice">
+      Booking a <b>Private Coach</b> session with <b>Coach {{ selectedCoachName() }}</b> — click a
+      free slot. Greyed slots: the coach is not available.
+      <button type="button" class="link" (click)="showPicker()">Change coach</button>
+    </p>
+  } @else if (booking()) {
+    <p class="notice">
+      Booking <b>{{ plan.info(booking()!).label }}</b> — click a free slot in the calendar. Classes
+      are limited to <b>{{ classCapacity() }} participants</b>: each slot shows the spots left.
+    </p>
+  }
+
+  <div class="grid">
+    <!-- ===== calendrier ===== -->
+    <section class="card cal">
+      @if (view() === 'week') {
+        <div class="wk">
+          <div class="corner"></div>
+          @for (d of days(); track d.iso; let i = $index) {
+            <div
+              class="dh"
+              [class.today]="d.today"
+              [class.special]="d.hours.kind !== 'regular'"
+              [class.shut]="d.hours.closed"
+              [attr.title]="d.hours.name ? d.hours.name + ' · ' + calendar.label(d.hours) : null"
+            >
+              <span>{{ dayLabels[i] }}</span
+              ><b>{{ d.date | date: 'd' }}</b>
+              @if (d.hours.kind !== 'regular') {
+                <small class="day-tag">{{
+                  d.hours.closed ? 'Closed' : calendar.label(d.hours)
+                }}</small>
+              }
+            </div>
+          }
+          @for (h of plan.hours; track h) {
+            <div class="hr">{{ hourLabel(h) }}</div>
+            @for (d of days(); track d.iso) {
+              @let s = sessionAt(d.iso, h);
+              @let shut = !s && isClosed(d.iso, h);
+              @let full = !s && !shut && isFull(d.iso, h);
+              @let busy = !s && !shut && (full || isCoachBusy(d.iso, h));
+              @let spots = spotsLeft(d.iso, h);
+              @let free = !s && !busy && !shut && !plan.isPast(d.iso, h);
+              <div
+                class="cell"
+                [class.shut]="shut"
+                [class.busy]="busy"
+                [class.past]="plan.isPast(d.iso, h)"
+                [class.pick]="booking() && free"
+                [attr.role]="free ? 'button' : null"
+                [attr.tabindex]="free ? 0 : null"
+                [attr.aria-label]="
+                  free ? 'Book ' + (d.date | date: 'EEEE MMM d') + ' at ' + hourLabel(h) : null
+                "
+                (click)="!s && clickSlot(d.iso, h)"
+                (keydown.enter)="free && clickSlot(d.iso, h)"
+              >
+                @if (s) {
+                  <div class="sess" [style.--c]="plan.info(s.type).color">
+                    <b>{{ coachName(s) ? 'Coach ' + coachName(s) : plan.info(s.type).label }}</b>
+                    <small>{{ hourLabel(s.hour) }} - {{ hourLabel(s.hour + 1) }}</small>
+                  </div>
+                } @else if (shut) {
+                  <span class="sr-only">Gym closed</span>
+                } @else if (busy) {
+                  <small class="busy-label">{{ full ? 'Full' : 'Busy' }}</small>
+                } @else if (spots !== null && free) {
+                  <small class="spots" [class.low]="spots <= 3">{{ spots }} left</small>
+                } @else {
+                  <span class="plus">+</span>
+                }
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        <div class="mo">
+          @for (l of dayLabels; track l) {
+            <div class="mh">{{ l }}</div>
+          }
+          @for (c of monthCells(); track c.iso) {
+            <div
+              class="mc"
+              [class.out]="!c.inMonth"
+              [class.today]="c.today"
+              [class.shut]="c.hours.closed"
+            >
+              <b>{{ c.date | date: 'd' }}</b>
+              @if (c.hours.kind !== 'regular') {
+                <span class="mday" [class.closed]="c.hours.closed" [title]="c.hours.note"
+                  >{{ c.hours.name }} · {{ calendar.label(c.hours) }}</span
+                >
+              }
+              @for (s of sessionsOn(c.iso); track s.id) {
+                <span class="mchip" [style.--c]="plan.info(s.type).color"
+                  >{{ hourLabel(s.hour) }} {{ plan.info(s.type).label
+                  }}{{ coachName(s) ? ' · ' + coachName(s) : '' }}</span
+                >
+              }
+            </div>
+          }
+        </div>
+      }
+      <p class="hours-legend">
+        <app-icon name="clock" [size]="14" />
+        Mon–Sat {{ hourLabel(calendar.weekdayHours().open) }} –
+        {{ hourLabel(calendar.weekdayHours().close) }} · Sun
+        {{ hourLabel(calendar.sundayHours().open) }} –
+        {{ hourLabel(calendar.sundayHours().close) }} · Public holidays
+        {{ hourLabel(calendar.holidayHours().open) }} –
+        {{ hourLabel(calendar.holidayHours().close) }} · Aïds closed
+        <span class="lg"><i class="lg-shut"></i> Gym closed</span>
+      </p>
+    </section>
+
+    <!-- ===== panneau latéral ===== -->
+    <aside class="side">
+      <h2>Book a Session</h2>
+      @for (t of plan.types; track t.id) {
+        <button
+          type="button"
+          class="type"
+          [attr.aria-pressed]="booking() === t.id"
+          [class.on]="booking() === t.id"
+          [style.--c]="t.color"
+          (click)="pickType(t.id)"
+        >
+          <span class="ti"
+            ><app-icon
+              [name]="t.id === 'private-coach' ? 'user' : t.id === 'abs' ? 'target' : 'dumbbell'"
+          /></span>
+          <span class="tt"
+            ><b>{{ t.label }}</b
+            ><small
+              >{{ t.description }}
+              @if (plan.capacity()[t.id]; as cap) {
+                · max {{ cap }} people
+              }
+            </small></span
+          >
+          <app-icon name="chevron-right" [size]="16" />
+        </button>
+        @if (t.id === 'private-coach' && booking() === 'private-coach') {
+          <app-coach-picker
+            id="coach-picker"
+            [coaches]="team()"
+            [preferredId]="user.profile().preferredCoachId"
+            [(selected)]="selectedCoach"
+          />
+        }
+      }
+
+      <div class="up-head"><h2>Upcoming Sessions</h2></div>
+      <ul class="up">
+        @for (s of plan.upcoming().slice(0, 6); track s.id) {
+          <li [style.--c]="plan.info(s.type).color">
+            <i></i>
+            <span
+              ><b>{{ plan.info(s.type).label }}{{ coachName(s) ? ' · ' + coachName(s) : '' }}</b
+              ><small>{{ start(s) | date: 'MMM d · HH:mm' }}</small></span
+            >
+            <button type="button" class="x" aria-label="Cancel session" (click)="cancel(s)">
+              <app-icon name="x" [size]="14" />
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">No upcoming sessions.</li>
+        }
+      </ul>
+
+      <div class="guide card">
+        <app-icon name="user" />
+        <div>
+          <b>Want more guidance?</b>
+          <p>
+            Book additional sessions with a private coach and get a program tailored to your goals.
+          </p>
+        </div>
+        <a class="btn btn-outline btn-block" routerLink="/coaches">
+          Choose a Private Coach <app-icon name="arrow-right" [size]="14" />
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>

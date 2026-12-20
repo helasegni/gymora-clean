@@ -1,0 +1,31 @@
+<footer class="footer">
+  <a class="brand" [routerLink]="home()" aria-label="Gymora – Home"
+    ><img
+      class="brand-logo"
+      src="images/logo-sm.webp"
+      alt=""
+      width="134"
+      height="26"
+      loading="lazy"
+  /></a>
+  <p class="open-hours"><app-icon name="clock" [size]="14" /> {{ hours() }}</p>
+  @if (isMember()) {
+    <nav class="links" aria-label="Footer">
+      @for (l of links; track l.path) {
+        <a [routerLink]="l.path">{{ l.label }}</a>
+      }
+    </nav>
+  }
+  <div class="social">
+    @for (s of social; track s.label) {
+      <a
+        [href]="s.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="'Gymora on ' + s.label + ' (opens in a new tab)'"
+        ><app-icon [name]="s.icon" [size]="16"
+      /></a>
+    }
+  </div>
+  <small>© {{ year }} Gymora. All rights reserved.</small>
+</footer>
