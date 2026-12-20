@@ -1,10 +1,12 @@
 # Gymora : Smart Gym Management Platform
 
-**Projet Web · Objectif 04 : Finalisation du Frontend et optimisation du site**
+**Projet Web · Version finale**
 SUP'COM · INDP2 F · Encadrement : Dr. Maroua Nouioua
 Réalisé par **Hela Segni** et **Salem Jabnoun**
 
-Gymora est la plateforme web d'une salle de sport. L'adhérent suit ses mesures, réserve ses séances (CrossFit, Abs, coach privé), choisit son coach, consulte une bibliothèque d'exercices, commande des complements à retirer à la salle et gère son abonnement.
+Gymora est la plateforme web d'une salle de sport. L'adhérent suit ses mesures, réserve ses séances (CrossFit, Abs, coach privé), choisit son coach, consulte une bibliothèque d'exercices, commande des compléments à retirer à la salle et gère son abonnement.
+
+**Site en ligne : [gymora.alwaysdata.net](https://gymora.alwaysdata.net)**
 
 ---
 
@@ -91,22 +93,24 @@ Pour la base du site en ligne, depuis n'importe quel PC : dans VS Code, **Termin
 
 - Le secret des jetons est propre à chaque installation : il est créé au premier démarrage dans `backend/data/jwt-secret`, hors de Git.
 - Connexion : 5 essais par compte et 60 échecs par adresse réseau en 15 minutes, puis attente. Les codes de vérification sont aussi limités.
-
+- Double authentification facultative : un code envoyé par e-mail est demandé à chaque connexion.
+- Suppression définitive du compte par l'adhérent, confirmée par son mot de passe.
+  
 ## Pages
 
 | Page                | Route                                                                                                 | Contenu                                                                                                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Authentification    | `/login`, `/sign-up`, `/forgot-password`, `/reset-password`                                           | Connexion, inscription, validation des formulaires                                                                                                             |
-| Dashboard           | `/dashboard`                                                                                          | Statistiques modifiables, IMC, composition corporelle, abonnement, coachs, semaine en cours                                                                    |
-| My Plan             | `/my-plan`                                                                                            | Calendrier semaine / mois, réservation et annulation de séances, choix du coach pour les séances privées                                                       |
+| Dashboard | `/dashboard` | Statistiques modifiables, IMC, composition corporelle, abonnement, coachs, semaine en cours, cadeau d'anniversaire |                                                               |
+| My Plan | `/my-plan` | Calendrier semaine / mois, réservation et annulation de séances, choix du coach pour les séances privées, places restantes des cours collectifs (CrossFit 12, Abs 15) |                                                    |
 | Coaches             | `/coaches`                                                                                            | Équipe de coachs, coach préféré, réservation d'une séance avec un coach                                                                                        |
 | Exercises Library   | `/exercises`                                                                                          | 36 exercices illustrés, 9 groupes musculaires, recherche, tri, favoris, fiche détail                                                                           |
 | Supplements         | `/supplements`                                                                                        | Catalogue, panier, commande à retirer et payer à l'accueil, suivi « Preparing » puis « Ready for pickup »                                                      |
 | Subscription        | `/subscription`                                                                                       | Formules Basic / Pro / Elite, facturation mensuelle ou annuelle                                                                                                |
-| Settings            | `/settings`                                                                                           | Profil, photo, adresses, notifications, mot de passe, déconnexion de tous les appareils                                                                        |
+| Settings | `/settings` | Profil, photo, adresses, notifications, mot de passe, déconnexion de tous les appareils, double authentification par e-mail, suppression du compte |                                                                   |
 | Contact             | `/contact`                                                                                            | Formulaire envoyé à l'API, historique des messages et réponses de l'accueil                                                                                    |
 | Coach               | `/coach/schedule`, `/coach/members`, `/coach/profile`                                                 | Planning des séances privées (nom de l'adhérent), pointage présent / absent, annulation avec message, créneaux indisponibles, adhérents suivis, fiche publique |
-| Accueil             | `/reception`, `/reception/members`, `/reception/orders`, `/reception/messages`, `/reception/calendar` | Tableau de bord, paiements et abonnements, inscription au comptoir, commandes à remettre, réponses aux messages, jours fériés et fermetures                    |
+| Accueil | `/reception`, `/reception/members`, `/reception/orders`, `/reception/messages`, `/reception/calendar` | Tableau de bord, paiements et abonnements, inscription au comptoir, commandes à remettre, réponses aux messages, jours fériés et fermetures, cadeaux d'anniversaire, e-mail aux adhérents |               |
 | Pages d'information | `/about`, `/help`, `/terms`, `/privacy`                                                               | Contenu statique                                                                                                                                               |
 | 404                 | toute adresse inconnue                                                                                | Page « Page not found »                                                                                                                                        |
 
@@ -118,7 +122,7 @@ Pour la base du site en ligne, depuis n'importe quel PC : dans VS Code, **Termin
 - **Notifications in-app** (cloche) : fermeture ou jour férié (dans les 10 jours), formule activée, séance annulée par un coach, réponse de l'accueil ; côté personnel : nouvelle réservation, paiement attendu, nouveau message.
 - **Abonnement payé à l'accueil** : une formule choisie en ligne reste « en attente de paiement » (montant affiché) et n'est activée qu'une fois le paiement enregistré par l'accueil.
 
-## Objectif 04 : travail réalisé
+## Réalisation
 
 **Composants réutilisables** (`frontend/src/app/shared/ui/`) : `Modal`, `Toast`, `Spinner`, `Skeleton`, `EmptyState`, ainsi que `LoadingBar` pour la navigation.
 
@@ -138,7 +142,7 @@ Pour la base du site en ligne, depuis n'importe quel PC : dans VS Code, **Termin
 **Performances**
 
 - Images en WebP avec dimensions explicites (aucun décalage de mise en page).
-- Pages chargées à la demande et préchargées quand le navigateur est inactif ; bundle initial de 88 Ko transférés.
+- Pages chargées à la demande et préchargées quand le navigateur est inactif ; bundle initial de 97 Ko transférés.
 - Compression gzip et cache longue durée côté serveur.
 
 **Scores Lighthouse** (build de production)
@@ -203,6 +207,13 @@ Les routes marquées _auth_ demandent l'en-tête `Authorization: Bearer <jwt>`.
 | GET / PATCH / POST / DELETE (coach) | `/api/coach/schedule`, `/api/coach/sessions/:id`, `/api/coach/blocks`, `/api/coach/members`, `/api/coach/profile`        | Interface coach                                                       |
 | GET / POST / DELETE (accueil)       | `/api/reception/overview`, `/members`, `/members/:id/payment`, `/orders/:id/collect`, `/messages/:id/reply`, `/calendar` | Interface accueil                                                     |
 | GET / POST (auth)                   | `/api/orders`                                                                                                            | Commandes à retirer, avec statut et code de retrait                   |
-| GET / POST (auth)                   | `/api/contact`                                                                                                           | Messages au support                                                   |
+| GET / POST (auth)                   | `/api/contact`                 
+| POST | `/api/auth/login/verify`, `/api/auth/login/resend` | Code de vérification à la connexion |
+| POST (auth) | `/api/auth/2fa/setup`, `/api/auth/2fa/enable`, `/api/auth/2fa/disable` | Double authentification |
+| DELETE (adhérent) | `/api/profile` | Suppression du compte |
+| GET (adhérent) | `/api/sessions/classes` | Places occupées dans les cours collectifs |
+| GET / POST (adhérent) | `/api/birthday`, `/api/birthday/claim` | Cadeau d'anniversaire, code valable 48 h |
+| GET / POST (accueil) | `/api/reception/birthday-rewards`, `/api/reception/birthday-rewards/:code/redeem` | Remise du cadeau d'anniversaire |
+| POST (accueil) | `/api/reception/announcements` | Message à tous les adhérents | Messages au support                                                   |
 
 Les coordonnées affichées sur la page Contact sont des données de démonstration.
